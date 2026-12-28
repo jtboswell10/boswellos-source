@@ -1,0 +1,155 @@
+/* BoswellOS AI panel (AGPL-3.0). */
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--mantine-color-body);
+}
+
+.chat[data-variant="page"] {
+  height: calc(100dvh - 45px - 2 * var(--mantine-spacing-md));
+  max-width: 820px;
+  margin: 0 auto;
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+}
+
+.chatHeader {
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  flex-shrink: 0;
+}
+
+.sparkle {
+  color: var(--mantine-color-violet-6);
+  flex-shrink: 0;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+}
+
+.userBubble {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  overflow-wrap: anywhere;
+}
+
+.assistant {
+  align-self: stretch;
+  overflow-wrap: anywhere;
+}
+
+.markdown {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.55;
+}
+
+.markdown :first-child {
+  margin-top: 0;
+}
+
+.markdown :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0 0 0.6em;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  font-size: 1.05em;
+  margin: 0.8em 0 0.4em;
+}
+
+.markdown pre {
+  font-size: 0.85em;
+  overflow-x: auto;
+}
+
+.markdown table {
+  display: block;
+  overflow-x: auto;
+}
+
+.toolDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mantine-color-green-6);
+  flex-shrink: 0;
+}
+
+.toolDot[data-status="error"] {
+  background: var(--mantine-color-gray-5);
+}
+
+.actionCard {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid light-dark(var(--mantine-color-violet-2), var(--mantine-color-dark-4));
+  background: light-dark(var(--mantine-color-violet-0), var(--mantine-color-dark-6));
+}
+
+.actionPreview {
+  margin-top: 6px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+}
+
+.composer {
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  flex-shrink: 0;
+}
+
+.inputWrap {
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-radius: 14px;
+  padding: 6px 8px 6px 12px;
+  background: var(--mantine-color-body);
+}
+
+.inputWrap:focus-within {
+  border-color: var(--mantine-color-violet-5);
+}
+
+.textarea textarea {
+  /* 16px stops iOS zooming into the field */
+  font-size: 16px;
+  padding: 4px 0;
+}
+
+.contextBadge {
+  max-width: 70%;
+  text-transform: none;
+}
+
+.drawerBody {
+  padding: 0;
+  height: 100%;
+}
+
+.headerButton {
+  color: light-dark(var(--mantine-color-dark-7), var(--mantine-color-dark-0));
+}
+
+.markdown blockquote {
+  font-size: inherit;
+  margin: 0 0 0.6em;
+  padding: 6px 12px;
+}

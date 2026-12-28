@@ -1,0 +1,94 @@
+# BoswellOS stack: patched Docmost + MCP server + Postgres + Redis.
+#
+#   docker compose -p boswellos -f docker-compose.boswell.yml --env-file /path/to/boswell.env up -d --build
+#
+# Required in the env file: APP_SECRET (32+ chars), POSTGRES_PASSWORD, APP_URL.
+# Optional: ANTHROPIC_API_KEY (AI panel), BIND_IP (127.0.0.1), APP_PORT (3000), MCP_PORT (3100), BOSWELL_TAG.
+# Postgres and Redis are not published unless scripts/boswell/compose.dev.yml is added.
+services:
+  docmost:
+    image: boswellos/docmost:${BOSWELL_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - db
+      - redis
+    environment:
+      APP_URL: ${APP_URL:?set APP_URL}
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      # https address of the published source; shows a "Source code" link when set.
+      SOURCE_CODE_URL: ${SOURCE_CODE_URL:-}
+      DATABASE_URL: postgresql://docmost:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/docmost
+      REDIS_URL: redis://redis:6379
+      PAGE_HISTORY_INTERVAL: ${PAGE_HISTORY_INTERVAL:-5m}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FILE_IMPORT_SIZE_LIMIT: ${FILE_IMPORT_SIZE_LIMIT:-1gb}
+      FILE_UPLOAD_SIZE_LIMIT: ${FILE_UPLOAD_SIZE_LIMIT:-50mb}
+      # Connectors (2026-12-08): the chat reaches mail, calendar, Drive, CRM and the
+      # planner through the Merlin bridge. All three must be set or the tools do not exist.
+      BOSWELL_BRIDGE_URL: ${BOSWELL_BRIDGE_URL:-}
+      BOSWELL_BRIDGE_KEY: ${BOSWELL_BRIDGE_KEY:-}
+      BOSWELL_CONNECTOR_USERS: ${BOSWELL_CONNECTOR_USERS:-}
+      # Mail through Resend (2026-12-06). SMTP_PASSWORD comes from the env_file below.
+      MAIL_DRIVER: smtp
+      SMTP_HOST: smtp.resend.com
+      # 465 is blocked outbound on this host; 587 upgrades with STARTTLS.
+      SMTP_PORT: "587"
+      SMTP_SECURE: "false"
+      SMTP_USERNAME: resend
+      MAIL_FROM_ADDRESS: noreply@example.com
+      MAIL_FROM_NAME: Boswell OS
+    env_file:
+      - ./secrets/boswellos-mail.env
+    mem_limit: ${APP_MEM:-2g}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${APP_PORT:-3000}:3000"
+    restart: unless-stopped
+    volumes:
+      - storage:/app/data/storage
+
+  mcp:
+    image: boswellos/mcp:${BOSWELL_TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/mcp/Dockerfile
+    depends_on:
+      - docmost
+    environment:
+      # The MCP server forwards each caller's own bot key to this URL.
+      DOCMOST_URL: http://docmost:3000
+      # Lets the change feed return full links (https://boswellos.com/s/...).
+      BOSWELL_PUBLIC_URL: ${APP_URL:-}
+      # OAuth front door for Claude Duet / claude.ai connectors (stateless).
+      OAUTH_SECRET: ${OAUTH_SECRET:-}
+      OAUTH_ISSUER: ${OAUTH_ISSUER:-}
+      PORT: 3100
+    mem_limit: 256m
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${MCP_PORT:-3100}:3100"
+    restart: unless-stopped
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: docmost
+      POSTGRES_USER: docmost
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    mem_limit: 1g
+    restart: unless-stopped
+    volumes:
+      - db_data:/var/lib/postgresql
+
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    mem_limit: 256m
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+volumes:
+  storage:
+  db_data:
+  redis_data:

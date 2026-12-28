@@ -1,0 +1,206 @@
+/* BoswellOS databases (AGPL-3.0). Theme colors only, so dark mode follows Mantine. */
+
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: min(320px, 90dvh);
+  max-height: max(320px, 85dvh);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.embedded {
+  height: 560px;
+  max-height: 80vh;
+  flex: none;
+}
+
+.status {
+  padding-block: 4px;
+}
+
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--mantine-spacing-sm);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 10px;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.column {
+  flex: 0 0 280px;
+  width: 280px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.column[data-over="true"] {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 1px var(--mantine-primary-color-filled);
+}
+
+@media (max-width: 36em) {
+  .column {
+    flex-basis: 85%;
+    width: 85%;
+  }
+}
+
+.columnHeader {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: 8px 10px;
+  border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.columnCount {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.list {
+  flex: 1;
+  min-height: 48px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+}
+
+.columnFooter {
+  flex: none;
+  padding: 4px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card {
+  position: relative;
+  flex: none;
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.card:hover {
+  border-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
+}
+
+.card[data-dragging="true"] {
+  opacity: 0.4;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 34px 8px 10px;
+  cursor: pointer;
+  border-radius: var(--mantine-radius-sm);
+  outline: none;
+  min-width: 0;
+}
+
+.cardBody:focus-visible {
+  box-shadow: 0 0 0 2px var(--mantine-primary-color-filled);
+}
+
+.cardTitle {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cardTitleEmpty {
+  color: var(--mantine-color-dimmed);
+}
+
+.cardField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--mantine-font-size-xs);
+  overflow: hidden;
+}
+
+.cardFieldName {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.menuBtn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  opacity: 0;
+}
+
+.card:hover .menuBtn,
+.card:focus-within .menuBtn,
+.menuBtn[aria-expanded="true"] {
+  opacity: 1;
+}
+
+/* Touch screens have no hover, so the menu button is always there. */
+@media (hover: none), (pointer: coarse) {
+  .menuBtn {
+    opacity: 1;
+  }
+}
+
+.dropLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--mantine-primary-color-filled);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dropLine[data-edge="top"] {
+  top: -5px;
+}
+
+.dropLine[data-edge="bottom"] {
+  bottom: -5px;
+}
+
+.dropLineEnd {
+  flex: none;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--mantine-primary-color-filled);
+}
+
+.chooser {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+  text-align: center;
+}

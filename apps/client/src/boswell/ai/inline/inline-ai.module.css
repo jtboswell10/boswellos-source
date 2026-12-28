@@ -1,0 +1,142 @@
+/* BoswellOS inline writing help (AGPL-3.0). */
+.card {
+  position: absolute;
+  z-index: 198;
+  box-sizing: border-box;
+  max-width: 100%;
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: var(--mantine-shadow-md);
+  padding: 6px;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 8px;
+}
+
+.sparkle {
+  flex: none;
+  color: var(--mantine-color-violet-6);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mantine-color-text);
+  /* 16px stops iOS zooming the page when the box is focused. */
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 4px 0;
+}
+
+.input::placeholder {
+  color: var(--mantine-color-dimmed);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--mantine-color-default-border);
+  margin-top: 4px;
+  padding-top: 4px;
+  max-height: min(50vh, 360px);
+  overflow-y: auto;
+}
+
+.item,
+.back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-text);
+}
+
+.item:hover,
+.item:focus-visible,
+.back:hover,
+.item[data-active] {
+  background: var(--mantine-color-default-hover);
+}
+
+.back {
+  color: var(--mantine-color-dimmed);
+  min-height: 28px;
+}
+
+.grow {
+  flex: 1;
+}
+
+.preview {
+  padding: 6px 8px 4px;
+}
+
+.previewLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-violet-6);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.previewBody {
+  max-height: min(45vh, 420px);
+  overflow-y: auto;
+  border-left: 3px solid var(--mantine-color-violet-4);
+  padding-left: 10px;
+}
+
+.previewBody :global(.mantine-Typography-root) > div > :first-child {
+  margin-top: 0;
+}
+
+.previewBody :global(.mantine-Typography-root) > div > :last-child {
+  margin-bottom: 0;
+}
+
+.buttons {
+  row-gap: 6px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  margin-top: 6px;
+  padding: 6px 4px 0;
+}
+
+.hint {
+  white-space: nowrap;
+}
+
+@media (max-width: 48em) {
+  .item {
+    min-height: 40px;
+  }
+  .hint {
+    display: none;
+  }
+}
+
+/* The text the AI is working on, kept visible while the card has focus. */
+:global(.ProseMirror .boswell-ai-target) {
+  background: var(--mantine-color-violet-light);
+  border-radius: 2px;
+}

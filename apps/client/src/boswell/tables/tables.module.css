@@ -1,0 +1,457 @@
+/* BoswellOS databases (AGPL-3.0). Theme colors only, so dark mode follows Mantine. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  position: relative;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  flex-wrap: wrap;
+  padding-block: 6px;
+}
+
+.toolbarSpacer {
+  flex: 1;
+}
+
+.gridWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+  overflow: hidden;
+}
+
+.scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.scroll:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+}
+
+.headerRow {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  border-bottom: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.row:hover {
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.rowSelected,
+.rowSelected:hover {
+  background: light-dark(var(--mantine-color-blue-0), var(--mantine-color-dark-5));
+}
+
+.cell {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  min-width: 0;
+  overflow: hidden;
+  border-right: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  font-size: var(--mantine-font-size-sm);
+  background: inherit;
+}
+
+.cellWrap {
+  align-items: flex-start;
+  padding-block: 7px;
+}
+
+.cellActive {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.cellEditing {
+  overflow: visible;
+  z-index: 2;
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+}
+
+.checkCell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  justify-content: center;
+  padding: 0;
+}
+
+.titleCell {
+  position: sticky;
+  z-index: 2;
+  gap: 4px;
+  box-shadow: 1px 0 0 light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.headerCell {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 8px;
+  gap: 6px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  border-right: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  background: inherit;
+  user-select: none;
+}
+
+.headerCell.titleCell,
+.headerCell.checkCell {
+  position: sticky;
+}
+
+.headerButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.headerName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 5;
+}
+
+.resizer:hover,
+.resizing {
+  background: var(--mantine-primary-color-filled);
+  opacity: 0.5;
+}
+
+.textClip {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textWrap {
+  display: block;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.numberText {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pillsClip {
+  display: flex;
+  gap: 4px;
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+
+.pillsWrap {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.linkCell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pencil {
+  margin-left: auto;
+  flex: none;
+  opacity: 0;
+}
+
+.cell:hover .pencil,
+.cellActive .pencil {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .pencil {
+    opacity: 1;
+  }
+}
+
+.openButton {
+  margin-left: auto;
+  flex: none;
+  opacity: 0;
+}
+
+.row:hover .openButton,
+.cellActive .openButton {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .openButton {
+    opacity: 1;
+  }
+}
+
+.inlineEditor {
+  width: 100%;
+}
+
+.inlineEditor textarea,
+.inlineEditor input {
+  padding: 0;
+  min-height: 0;
+  height: auto;
+  line-height: 1.4;
+}
+
+.popoverAnchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--mantine-radius-sm);
+  width: 100%;
+  text-align: left;
+}
+
+.optionRow:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.newRow {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  width: max-content;
+  padding: 0 12px;
+  cursor: pointer;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  background: none;
+  border: 0;
+}
+
+.newRow:hover {
+  color: inherit;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.selectionBar {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.skeletonCell {
+  height: 12px;
+  width: 60%;
+  border-radius: 4px;
+  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+}
+
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.fieldCell {
+  position: relative;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--mantine-radius-sm);
+  border: 1px solid transparent;
+  font-size: var(--mantine-font-size-sm);
+  cursor: pointer;
+}
+
+.fieldCell:hover {
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+/* In the row panel numbers line up with the other values, not the far edge. */
+.fieldCell .numberText {
+  text-align: left;
+}
+
+.fieldCellEditing {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+@media (max-width: 36em) {
+  .field {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+.embedded {
+  height: 480px;
+  max-height: 70vh;
+  flex: none;
+}
+
+/* Phone: toolbar buttons become 40px icon buttons so they are easy to tap and fit on one or two rows. */
+@media (max-width: 36em) {
+  .toolbar {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  /* view tabs on their own row, the controls spread across the next one */
+  .toolbar > :first-child {
+    flex: 1 0 100%;
+  }
+  .toolbarSpacer {
+    display: none;
+  }
+  .toolbar :global(.mantine-Button-root) {
+    height: 40px;
+    min-width: 40px;
+    padding-inline: 10px;
+  }
+  .toolbar :global(.mantine-Button-label) {
+    display: none;
+  }
+  .toolbar :global(.mantine-Button-section) {
+    margin-inline: 0;
+  }
+  .toolbar :global(.mantine-Button-section[data-position="right"]) {
+    margin-inline-start: 4px;
+  }
+  .toolbar :global(.mantine-ActionIcon-root) {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Touch: a wider handle for dragging a column edge. */
+@media (pointer: coarse) {
+  .resizer {
+    width: 24px;
+    right: -12px;
+  }
+}
+
+/* Phone: nothing is pinned. A pinned title column would leave too little room to read the next one. */
+@media (max-width: 36em) {
+  .checkCell,
+  .titleCell,
+  .headerCell.titleCell,
+  .headerCell.checkCell {
+    position: relative !important;
+    left: auto !important;
+    box-shadow: none;
+  }
+}

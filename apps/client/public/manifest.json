@@ -1,0 +1,30 @@
+{
+  "name": "BoswellOS",
+  "short_name": "BoswellOS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1b3a",
+  "theme_color": "#0d1b3a",
+  "icons": [
+    {
+      "src": "icons/app-icon-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-icon-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-icon-maskable-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "scope": "/"
+}

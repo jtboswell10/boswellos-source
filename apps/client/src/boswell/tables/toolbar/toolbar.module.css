@@ -1,0 +1,150 @@
+/* BoswellOS databases (AGPL-3.0). Colors come from Mantine variables so dark mode works. */
+.tabScroller {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabWrap {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  border-bottom: 2px solid transparent;
+}
+
+.tabWrapActive {
+  border-bottom-color: var(--mantine-color-blue-filled);
+}
+
+.tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tabIcon {
+  flex: none;
+  opacity: 0.7;
+}
+
+.tab:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.tabActive {
+  color: var(--mantine-color-text);
+  font-weight: 500;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.rowGrow {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.typeList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(380px, 48vh);
+  overflow-y: auto;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  padding: 2px;
+}
+
+.typeItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-sm);
+  cursor: pointer;
+}
+
+.typeItem:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.typeItemSelected {
+  background: var(--mantine-color-blue-light);
+}
+
+.typeItem:focus-within {
+  outline: 2px solid var(--mantine-color-blue-filled);
+  outline-offset: -2px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+  white-space: nowrap;
+}
+
+.menuTarget {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.menuTarget:focus-visible {
+  outline: 2px solid var(--mantine-color-blue-filled);
+  outline-offset: 1px;
+}
+
+/* Phone: a shorter list of types, so the Add button stays on screen. */
+@media (max-width: 36em) {
+  .typeList {
+    max-height: 28dvh;
+  }
+}

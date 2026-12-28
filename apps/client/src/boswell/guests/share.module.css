@@ -1,0 +1,59 @@
+/* BoswellOS page sharing (AGPL-3.0). */
+.dropdown {
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  user-select: none;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--mantine-spacing-xs);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--mantine-spacing-xs) 0;
+  border-bottom: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
+}
+
+.person:last-child {
+  border-bottom: 0;
+}
+
+.personTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+}
+
+.personName {
+  min-width: 0;
+  flex: 1;
+}
+
+.personName p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inviteRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+}
+
+.inviteRow > * {
+  flex: 1 1 140px;
+}
+
+.manualLink {
+  user-select: text;
+}

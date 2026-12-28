@@ -1,0 +1,11 @@
+export interface MailMessage {
+  from?: string;
+  to: string;
+  subject: string;
+  text?: string;
+  html?: string;
+  template?: any;
+  notificationId?: string;
+  // BoswellOS: carries a code or a private link. Drivers must not log the body.
+  sensitive?: boolean;
+}

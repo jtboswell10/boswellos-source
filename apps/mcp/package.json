@@ -1,0 +1,23 @@
+{
+  "name": "@boswellos/mcp",
+  "version": "0.1.0",
+  "description": "BoswellOS MCP server: lets AI agents read and write Docmost with their own bot key",
+  "private": true,
+  "license": "AGPL-3.0",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "test": "node --test dist/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.3.1",
+    "fractional-indexing-jittered": "1.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "typescript": "^5.9.3"
+  }
+}
