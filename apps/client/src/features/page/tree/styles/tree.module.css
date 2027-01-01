@@ -51,6 +51,41 @@
     }
 }
 
+.node .arrowSlot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    min-height: 20px;
+}
+
+/* Fingers can't hover and need room. Keep the condition and the height the
+   same as boswell/layout/page/row-height.ts. */
+@media (hover: none), (max-width: 47.99em) {
+    .node {
+        min-height: 44px;
+    }
+
+    .node .actions {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .node .actions .actionIcon {
+        width: 40px;
+        min-width: 40px;
+        height: 44px;
+    }
+
+    .node .arrowSlot {
+        width: 36px;
+        min-width: 36px;
+        height: 44px;
+    }
+}
 
 .icon {
     margin: 0 rem(10px);
@@ -71,6 +106,10 @@
     white-space: nowrap;
     font-size: rem(14px);
     font-weight: 500;
+
+    @media (hover: none), (max-width: 47.99em) {
+        font-size: rem(16px);
+    }
 }
 
 .arrow {

@@ -18,6 +18,7 @@ import type { IPage } from "@/features/page/types/page.types";
 import { userAtom } from "@/features/user/atoms/current-user-atom";
 import { PageEditMode } from "@/features/user/types/user.types";
 import { extractPageSlugId } from "@/lib";
+import { PhonePageBarWhileWaiting } from "@/boswell/layout/page/phone-page-bar";
 
 // Fetch the page alongside the first download of the editor chunk.
 export function PageRouteFallback() {
@@ -31,13 +32,21 @@ export function PageRouteFallback() {
   return <PageLoading page={page} />;
 }
 
-export function PageLoadError({
-  error,
-  onRetry,
-}: {
+type PageLoadErrorProps = {
   error?: Error & { status?: number };
   onRetry: () => void;
-}) {
+};
+
+export function PageLoadError(props: PageLoadErrorProps) {
+  return (
+    <>
+      <PhonePageBarWhileWaiting />
+      <PageLoadErrorMessage {...props} />
+    </>
+  );
+}
+
+function PageLoadErrorMessage({ error, onRetry }: PageLoadErrorProps) {
   const { t } = useTranslation();
   if ([401, 403, 404].includes(error?.status)) {
     return (
@@ -145,6 +154,7 @@ export function PageLoadingContent({
   if (preview?.isBase) {
     return (
       <div className={classes.loadingBase} aria-busy="true">
+        <PhonePageBarWhileWaiting />
         <BaseLoadingTitle title={preview.title} />
         <div className={classes.loadingBaseToolbar} aria-hidden>
           <Skeleton height={22} width={44} radius="sm" animate={false} />
@@ -162,6 +172,7 @@ export function PageLoadingContent({
 
   return (
     <div>
+      <PhonePageBarWhileWaiting />
       {hasCover && (
         <div className={coverClasses.cover} data-below-toolbar={showToolbar || undefined} aria-hidden />
       )}

@@ -49,6 +49,8 @@ export function CodeGate({
   const [sentAt, setSentAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const input = useRef<HTMLInputElement>(null);
+  // state is a render late: the last digit and the button can both get past `busy`
+  const inFlight = useRef(false);
 
   useEffect(() => {
     if (sentAt === null) return;
@@ -62,6 +64,8 @@ export function CodeGate({
       : Math.max(0, RESEND_WAIT_SECONDS - Math.floor((now - sentAt) / 1000));
 
   async function send() {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setMessage(null);
     try {
@@ -77,18 +81,23 @@ export function CodeGate({
       else if (err instanceof GuestApiError && err.status === 429) setMessage("sendLimit");
       else setMessage("network");
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
 
   async function verify(value: string) {
-    if (busy || value.length !== 6) return;
+    if (inFlight.current || value.length !== 6) return;
+    inFlight.current = true;
     setBusy(true);
     setMessage(null);
     try {
       await guestApi.verify(grantId, linkKey, value);
+      // stays locked: the page is about to replace this screen
       onSignedIn();
     } catch (err) {
+      inFlight.current = false;
+      setBusy(false);
       const kind = codeErrorKind(err);
       if (kind === "gone") {
         onGone();
@@ -99,8 +108,6 @@ export function CodeGate({
         setCode("");
         setTimeout(() => input.current?.focus(), 0);
       }
-    } finally {
-      setBusy(false);
     }
   }
 

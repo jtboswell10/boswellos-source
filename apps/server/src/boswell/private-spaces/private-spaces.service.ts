@@ -34,7 +34,7 @@ export class PrivateSpacesService {
         user,
         workspace.id,
         {
-          name: 'Private',
+          name: 'My private space',
           description: 'Only you can see this space, unless you add someone.',
           slug: `private${randomBytes(5).toString('hex')}`,
         },

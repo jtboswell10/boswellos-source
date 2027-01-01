@@ -12,6 +12,8 @@ import { usePageQuery } from "@/features/page/queries/page-query.ts";
 import { extractPageSlugId } from "@/lib";
 import { buildPublicSpaceUrl } from "@/features/page/page.utils.ts";
 import { isBetaPublicSpaces } from "@/lib/config.ts";
+import { useIsPhone } from "@/boswell/layout/use-layout";
+import { PhonePageBar } from "@/boswell/layout/page/phone-page-bar";
 
 interface Props {
   readOnly?: boolean;
@@ -19,6 +21,7 @@ interface Props {
 export default function PageHeader({ readOnly }: Props) {
   const { t } = useTranslation();
   const { spaceSlug, pageSlug } = useParams();
+  const isPhone = useIsPhone();
   const { data: space } = useGetSpaceBySlugQuery(spaceSlug);
   const { data: page } = usePageQuery({
     pageId: extractPageSlugId(pageSlug),
@@ -33,6 +36,14 @@ export default function PageHeader({ readOnly }: Props) {
     page.permissions?.hasRestriction !== true;
 
   const isSpaceHome = !!page && space?.homePageId === page.id;
+
+  if (isPhone) {
+    return (
+      <PhonePageBar>
+        <PageHeaderMenu readOnly={readOnly} />
+      </PhonePageBar>
+    );
+  }
 
   return (
     <div className={classes.header} data-page-header="true">

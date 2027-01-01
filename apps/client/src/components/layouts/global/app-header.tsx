@@ -1,7 +1,5 @@
 import {
-  ActionIcon,
   Badge,
-  Box,
   Group,
   Text,
   Tooltip,
@@ -11,30 +9,21 @@ import classes from "./app-header.module.css";
 import React from "react";
 import TopMenu from "@/components/layouts/global/top-menu.tsx";
 import { Link, useLocation } from "react-router-dom";
-import { IconSparkles } from "@tabler/icons-react";
 import useToggleAside from "@/hooks/use-toggle-aside.tsx";
 import APP_ROUTE from "@/lib/app-route.ts";
 import { useAtom } from "jotai";
-import {
-  desktopSidebarAtom,
-  mobileSidebarAtom,
-} from "@/components/layouts/global/hooks/atoms/sidebar-atom.ts";
+import { desktopSidebarAtom } from "@/components/layouts/global/hooks/atoms/sidebar-atom.ts";
 import { useToggleSidebar } from "@/components/layouts/global/hooks/hooks/use-toggle-sidebar.ts";
 import SidebarToggle from "@/components/ui/sidebar-toggle-button.tsx";
 import { useTranslation } from "react-i18next";
 import useTrial from "@/ee/hooks/use-trial.tsx";
 import { isCloud } from "@/lib/config.ts";
-import {
-  SearchControl,
-  SearchMobileControl,
-} from "@/features/search/components/search-control.tsx";
-import {
-  searchSpotlight,
-  shareSearchSpotlight,
-} from "@/features/search/constants.ts";
+import { SearchControl } from "@/features/search/components/search-control.tsx";
+import { searchSpotlight } from "@/features/search/constants.ts";
 import { NotificationPopover } from "@/features/notification/components/notification-popover.tsx";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { AiHeaderButton } from "@/boswell/ai/ai-header-button.tsx";
+import { useIsPhone } from "@/boswell/layout/use-layout.ts";
 
 const links = [
   { link: APP_ROUTE.HOME, label: "Home" },
@@ -42,9 +31,7 @@ const links = [
 
 export function AppHeader() {
   const { t } = useTranslation();
-  const [mobileOpened] = useAtom(mobileSidebarAtom);
-  const toggleMobile = useToggleSidebar(mobileSidebarAtom);
-
+  const isPhone = useIsPhone();
   const [desktopOpened] = useAtom(desktopSidebarAtom);
   const toggleDesktop = useToggleSidebar(desktopSidebarAtom);
   const { isTrial, trialDaysLeft } = useTrial();
@@ -61,6 +48,27 @@ export function AppHeader() {
     </Link>
   ));
 
+  // The bottom bar has Home, Search, New and Spaces, so little is left for the top.
+  if (isPhone) {
+    return (
+      <Group h="100%" pl="md" pr="xs" justify="space-between" wrap="nowrap">
+        <Link to="/home" className={classes.brand}>
+          <img
+            src="/icons/favicon-32x32.png"
+            alt=""
+            width={22}
+            height={22}
+          />
+          <Text fw={600}>BoswellOS</Text>
+        </Link>
+        <Group gap={0} wrap="nowrap" className={classes.phoneActions}>
+          <NotificationPopover />
+          <TopMenu />
+        </Group>
+      </Group>
+    );
+  }
+
   return (
     <>
       <Group h="100%" px="md" justify="space-between" wrap={"nowrap"}>
@@ -68,100 +76,48 @@ export function AppHeader() {
           <Tooltip label={t("Sidebar toggle")}>
             <SidebarToggle
               aria-label={t("Sidebar toggle")}
-              opened={mobileOpened}
-              onClick={toggleMobile}
-              hiddenFrom="sm"
-              size="sm"
-            />
-          </Tooltip>
-
-          <Tooltip label={t("Sidebar toggle")}>
-            <SidebarToggle
-              aria-label={t("Sidebar toggle")}
               opened={desktopOpened}
               onClick={toggleDesktop}
-              visibleFrom="sm"
               size="sm"
             />
           </Tooltip>
 
           <Link to="/home" className={classes.brand} aria-label="BoswellOS">
-            <Box hiddenFrom="sm" className={classes.brandIcon}>
-              <img
-                src="/icons/favicon-32x32.png"
-                alt="BoswellOS"
-                width={22}
-                height={22}
-              />
-            </Box>
             <Text
               size="lg"
               fw={600}
               style={{ userSelect: "none" }}
-              visibleFrom="sm"
             >
               BoswellOS
             </Text>
           </Link>
 
-          <Group ml={50} gap={5} className={classes.links} visibleFrom="sm">
+          <Group ml={50} gap={5}>
             {items}
           </Group>
         </Group>
 
-        <div>
-          <Group visibleFrom="sm">
-            <SearchControl onClick={searchSpotlight.open} />
-          </Group>
-          <Group hiddenFrom="sm">
-            <SearchMobileControl onSearch={searchSpotlight.open} />
-          </Group>
-        </div>
+        <SearchControl onClick={searchSpotlight.open} />
 
         <Group px={"xl"} wrap="nowrap">
           <AiHeaderButton />
           {aiChatEnabled && (
-            <>
-              <UnstyledButton
-                component={Link}
-                to="/ai"
-                className={classes.link}
-                visibleFrom="sm"
-                onClick={(e: React.MouseEvent) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
-                    return;
-                  }
-                  if (isPageRoute) {
-                    e.preventDefault();
-                    toggleAside("chat");
-                  }
-                }}
-              >
-                {t("AI Chat")}
-              </UnstyledButton>
-              <Tooltip label={t("AI Chat")} openDelay={250} withArrow>
-                <ActionIcon
-                  component={Link}
-                  to="/ai"
-                  variant="subtle"
-                  color="dark"
-                  size="sm"
-                  hiddenFrom="sm"
-                  aria-label={t("AI Chat")}
-                  onClick={(e: React.MouseEvent) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
-                      return;
-                    }
-                    if (isPageRoute) {
-                      e.preventDefault();
-                      toggleAside("chat");
-                    }
-                  }}
-                >
-                  <IconSparkles size={20} stroke={2} />
-                </ActionIcon>
-              </Tooltip>
-            </>
+            <UnstyledButton
+              component={Link}
+              to="/ai"
+              className={classes.link}
+              onClick={(e: React.MouseEvent) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
+                  return;
+                }
+                if (isPageRoute) {
+                  e.preventDefault();
+                  toggleAside("chat");
+                }
+              }}
+            >
+              {t("AI Chat")}
+            </UnstyledButton>
           )}
           <NotificationPopover />
           {isCloud() && isTrial && trialDaysLeft !== 0 && (

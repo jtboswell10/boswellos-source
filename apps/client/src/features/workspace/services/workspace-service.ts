@@ -2,6 +2,9 @@ import api from "@/lib/api-client";
 import { IUser } from "@/features/user/types/user.types";
 import {
   ICreateInvite,
+  ICreateInviteResult,
+  IInvitePreview,
+  IInvitePreviewParams,
   IInvitation,
   IWorkspace,
   IAcceptInvite,
@@ -73,8 +76,17 @@ export async function getPendingInvitations(
   return req.data;
 }
 
-export async function createInvitation(data: ICreateInvite) {
+export async function createInvitation(
+  data: ICreateInvite,
+): Promise<ICreateInviteResult> {
   const req = await api.post("/workspace/invites/create", data);
+  return req.data;
+}
+
+export async function previewInvitation(
+  data: IInvitePreviewParams,
+): Promise<IInvitePreview> {
+  const req = await api.post("/workspace/invites/preview", data);
   return req.data;
 }
 

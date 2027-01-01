@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -71,6 +72,9 @@ export type DocTreeProps<T extends object> = {
   // Rendered inside the scroll container after the last row, so it flows
   // with the tree content instead of pinning to the container edge.
   footer?: ReactNode;
+  // Share a scroller with other content (several trees in one menu) instead of
+  // scrolling in the tree's own box. null while the scroller isn't mounted yet.
+  scrollElement?: HTMLElement | null;
 
   onMove: (sourceId: string, op: DropOp) => void | Promise<void>;
   onToggle: (id: string, isOpen: boolean) => void;
@@ -152,10 +156,33 @@ function DocTreeInner<T extends object>(
     uniqueContextId,
     emptyState,
     footer,
+    scrollElement,
     'aria-label': ariaLabel,
   } = props;
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const sharedScroll = scrollElement !== undefined;
+  // How far down the shared scroller this tree starts; undefined until measured.
+  const [scrollMargin, setScrollMargin] = useState<number>();
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!scrollElement || !el) return;
+    const measure = () =>
+      setScrollMargin(
+        Math.round(
+          el.getBoundingClientRect().top -
+            scrollElement.getBoundingClientRect().top +
+            scrollElement.scrollTop,
+        ),
+      );
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    // Anything opening or closing above moves this tree.
+    const observer = new ResizeObserver(measure);
+    observer.observe(scrollElement);
+    if (scrollElement.firstElementChild) observer.observe(scrollElement.firstElementChild);
+    return () => observer.disconnect();
+  }, [scrollElement]);
   const rowElementsRef = useRef<RowElementMap>(new Map());
   // Set by the keyboard handler when the navigation target hasn't been
   // virtualized yet. Consumed by registerRowElement when the row mounts.
@@ -224,7 +251,8 @@ function DocTreeInner<T extends object>(
   // by the estimate and overlap their neighbors.
   const virtualizer = useVirtualizer({
     count: flat.length,
-    getScrollElement: () => scrollRef.current,
+    getScrollElement: () => (sharedScroll ? scrollElement : scrollRef.current),
+    scrollMargin: scrollMargin ?? 0,
     getItemKey: (index) => flat[index].node.id,
     estimateSize: (index) => {
       const row = flat[index];
@@ -233,6 +261,19 @@ function DocTreeInner<T extends object>(
     },
     overscan: 10,
   });
+
+  // The virtualizer keeps old estimates when only the row height changes
+  // (a phone turned sideways, a window made narrow). Measured rows are put
+  // back right after, for the reason above.
+  const lastRowHeight = useRef(rowHeight);
+  useLayoutEffect(() => {
+    if (lastRowHeight.current === rowHeight) return;
+    lastRowHeight.current = rowHeight;
+    virtualizer.measure();
+    if (dynamicRowHeight) {
+      virtualizer.elementsCache.forEach((el) => virtualizer.measureElement(el));
+    }
+  }, [rowHeight, dynamicRowHeight, virtualizer]);
 
   useImperativeHandle(
     ref,
@@ -260,14 +301,15 @@ function DocTreeInner<T extends object>(
   // scrolled off-screen. Scoped to drags originating in this DocTree instance
   // via uniqueContextId.
   useEffect(() => {
-    const el = scrollRef.current;
+    // The owner of a shared scroller registers it once for all its trees.
+    const el = sharedScroll ? null : scrollRef.current;
     if (!el) return;
     return autoScrollForElements({
       element: el,
       canScroll: ({ source }) =>
         source.data.uniqueContextId === contextId,
     });
-  }, [contextId]);
+  }, [contextId, sharedScroll]);
 
   // Scroll the selected row into view when it enters the flat list. If the
   // row is already fully visible, leave the user's scroll position alone —
@@ -282,10 +324,12 @@ function DocTreeInner<T extends object>(
       return;
     }
     if (lastScrolledIdRef.current === selectedId) return;
+    if (sharedScroll && scrollMargin === undefined) return;
     const idx = flat.findIndex((r) => r.node.id === selectedId);
     if (idx < 0) return;
 
-    const containerHeight = scrollRef.current?.clientHeight ?? 0;
+    const containerHeight =
+      (sharedScroll ? scrollElement : scrollRef.current)?.clientHeight ?? 0;
     const scrollOffset = virtualizer.scrollOffset ?? 0;
     const item = virtualizer
       .getVirtualItems()
@@ -299,7 +343,7 @@ function DocTreeInner<T extends object>(
       virtualizer.scrollToIndex(idx, { align: 'center' });
     }
     lastScrolledIdRef.current = selectedId;
-  }, [selectedId, flat, virtualizer]);
+  }, [selectedId, flat, virtualizer, sharedScroll, scrollElement, scrollMargin]);
 
   // Keyboard navigation handler — single delegated listener on the <ul role="tree">.
   // The focused row is identified by walking up the DOM to the nearest element
@@ -513,7 +557,11 @@ function DocTreeInner<T extends object>(
   const totalSize = virtualizer.getTotalSize();
 
   return (
-    <div ref={scrollRef} className={styles.treeContainer}>
+    <div
+      ref={scrollRef}
+      className={styles.treeContainer}
+      style={sharedScroll ? { height: 'auto', overflow: 'visible' } : undefined}
+    >
       <ul
         role="tree"
         aria-label={ariaLabel}
@@ -546,7 +594,7 @@ function DocTreeInner<T extends object>(
                 top: 0,
                 left: 0,
                 width: '100%',
-                transform: `translateY(${virtualItem.start}px)`,
+                transform: `translateY(${virtualItem.start - (scrollMargin ?? 0)}px)`,
                 ...(gap > 0 ? { paddingTop: gap } : {}),
               }}
             >

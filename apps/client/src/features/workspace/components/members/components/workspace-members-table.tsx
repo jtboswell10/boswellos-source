@@ -20,6 +20,8 @@ import { usePaginateAndSearch } from "@/hooks/use-paginate-and-search.tsx";
 import MemberActionMenu from "@/features/workspace/components/members/components/members-action-menu.tsx";
 import MemberStatusFilter from "@/features/workspace/components/members/components/member-status-filter.tsx";
 import { MemberListStatus } from "@/features/workspace/types/workspace.types.ts";
+import { IUser } from "@/features/user/types/user.types.ts";
+import { useIsPhone } from "@/boswell/layout/use-layout";
 import { Link } from "react-router-dom";
 import { getUserProfileUrl } from "@/lib/config.ts";
 import { formatLocalized, useDateFnsLocale } from "@/lib/date-locale.ts";
@@ -28,6 +30,7 @@ import rowClasses from "@/components/ui/clickable-table-row.module.css";
 export default function WorkspaceMembersTable() {
   const { t } = useTranslation();
   const locale = useDateFnsLocale();
+  const isPhone = useIsPhone();
   const { search, cursor, goNext, goPrev, handleSearch, resetPagination } =
     usePaginateAndSearch();
   const [status, setStatus] = useState<MemberListStatus>("active");
@@ -66,6 +69,19 @@ export default function WorkspaceMembersTable() {
     await changeMemberRoleMutation.mutateAsync(memberRoleUpdate);
   };
 
+  const statusBadge = (user: IUser) =>
+    user.deletedAt ? (
+      <Badge variant="light" color="red">
+        {t("Deleted")}
+      </Badge>
+    ) : user.deactivatedAt ? (
+      <Badge variant="light" color="orange">
+        {t("Deactivated")}
+      </Badge>
+    ) : (
+      <Badge variant="light">{t("Active")}</Badge>
+    );
+
   return (
     <>
       <Group gap="sm" align="flex-start">
@@ -74,12 +90,12 @@ export default function WorkspaceMembersTable() {
           <MemberStatusFilter status={status} onChange={handleStatusChange} />
         )}
       </Group>
-      <Table.ScrollContainer minWidth={600}>
+      <Table.ScrollContainer minWidth={isPhone ? 0 : 600}>
         <Table highlightOnHover verticalSpacing="sm">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("User")}</Table.Th>
-              <Table.Th>{t("Status")}</Table.Th>
+              <Table.Th visibleFrom="sm">{t("Status")}</Table.Th>
               <Table.Th>{t("Role")}</Table.Th>
               <Table.Th aria-label={t("Action")} />
             </Table.Tr>
@@ -95,7 +111,7 @@ export default function WorkspaceMembersTable() {
                         avatarUrl={user.avatarUrl}
                         name={user.name}
                       />
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         {user.deletedAt ? (
                           <Text fz="sm" fw={500} lineClamp={1}>
                             {user.name}
@@ -114,7 +130,7 @@ export default function WorkspaceMembersTable() {
                             {user.name}
                           </Anchor>
                         )}
-                        <Text fz="xs" c="dimmed">
+                        <Text fz="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
                           {user.deletedAt
                             ? t("Deleted on {{date}}", {
                                 date: formatLocalized(
@@ -126,21 +142,14 @@ export default function WorkspaceMembersTable() {
                               })
                             : user.email}
                         </Text>
+                        {isPhone &&
+                          (user.deletedAt || user.deactivatedAt) &&
+                          statusBadge(user)}
                       </div>
                     </Group>
                   </Table.Td>
-                  <Table.Td>
-                    {user.deletedAt ? (
-                      <Badge variant="light" color="red">
-                        {t("Deleted")}
-                      </Badge>
-                    ) : user.deactivatedAt ? (
-                      <Badge variant="light" color="orange">
-                        {t("Deactivated")}
-                      </Badge>
-                    ) : (
-                      <Badge variant="light">{t("Active")}</Badge>
-                    )}
+                  <Table.Td visibleFrom="sm">
+                    {statusBadge(user)}
                   </Table.Td>
                   <Table.Td>
                     {isAdmin && !user.deletedAt ? (
@@ -170,7 +179,7 @@ export default function WorkspaceMembersTable() {
                 </Table.Tr>
               ))
             ) : (
-              <NoTableResults colSpan={3} />
+              <NoTableResults colSpan={4} />
             )}
           </Table.Tbody>
         </Table>

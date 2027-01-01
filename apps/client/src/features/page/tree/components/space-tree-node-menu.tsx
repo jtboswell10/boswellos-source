@@ -1,6 +1,6 @@
 import { useAtom } from "jotai";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ActionIcon, Menu, Tooltip, rem } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -47,6 +47,12 @@ import classes from "@/features/page/tree/styles/tree.module.css";
 export interface NodeMenuProps {
   node: SpaceTreeNode;
   canEdit: boolean;
+  /** The page's own space, not the one on screen. */
+  spaceSlug?: string;
+  /** Only the row the keyboard is on takes part in Tab. */
+  tabIndex?: number;
+  opened: boolean;
+  onOpenedChange: (opened: boolean) => void;
   /** Make a new database as a child of this page. */
   onCreateDatabase?: () => void;
   onCreateFromTemplate?: () => void;
@@ -55,12 +61,15 @@ export interface NodeMenuProps {
 export function NodeMenu({
   node,
   canEdit,
+  spaceSlug,
+  tabIndex = -1,
+  opened,
+  onOpenedChange,
   onCreateDatabase,
   onCreateFromTemplate,
 }: NodeMenuProps) {
   const { t } = useTranslation();
   const clipboard = useClipboard({ timeout: 500 });
-  const { spaceSlug } = useParams();
   const { exportDisabled, exportDisabledLabel } = useExportDisabled(spaceSlug);
   const navigate = useNavigate();
   const { openDeleteModal } = useDeletePageModal();
@@ -147,14 +156,19 @@ export function NodeMenu({
 
   return (
     <>
-      <Menu shadow="md" width={200}>
+      <Menu
+        shadow="md"
+        width={200}
+        opened={opened}
+        onChange={onOpenedChange}
+      >
         <Menu.Target>
           <ActionIcon
             variant="subtle"
             color="gray"
             className={classes.actionIcon}
             aria-label={t("Page menu for {{name}}", { name: getPageTitle(node.name, node.isBase, t) })}
-            tabIndex={-1}
+            tabIndex={tabIndex}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();

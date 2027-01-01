@@ -10,6 +10,7 @@ import {
 import { addDays } from 'date-fns';
 import { BadRequestException } from '@nestjs/common';
 import { AuditEvent } from '../../../common/events/audit-events';
+import { InviteSpacesService } from '../../../boswell/invites/invite-spaces.service';
 import { WorkspaceInvitationService } from './workspace-invitation.service';
 
 const WORKSPACE = { id: 'ws_1', hostname: 'acme' } as any;
@@ -68,6 +69,7 @@ function buildService(
     {} as any,
     auditService as any,
     workspaceSeatService as any,
+    new InviteSpacesService(db as any, {} as any),
   );
   return { service, queries, auditService, mailService, workspaceSeatService };
 }
@@ -333,7 +335,7 @@ describe('WorkspaceInvitationService expiry', () => {
     expect(text).toContain('IT Help');
     expect(text).not.toContain('evil.com');
     expect(text).toContain('Hi');
-    expect(mail.subject).toBe('IT Help it-help@evil.com invited you to Docmost');
+    expect(mail.subject).toBe('IT Help it-help@evil.com invited you to BoswellOS');
   });
 
   it('records the message when revoking an invitation', async () => {

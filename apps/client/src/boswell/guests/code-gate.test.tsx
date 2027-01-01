@@ -73,6 +73,28 @@ describe("the code screen", () => {
     await waitFor(() => expect(onSignedIn).toHaveBeenCalled());
   });
 
+  it("checks the code once when the button is pressed as the last digit lands", async () => {
+    api.verify.mockReturnValue(new Promise(() => {}));
+    mount();
+    const field = await toCodeStep();
+    fireEvent.change(field, { target: { value: "12345" } });
+    act(() => {
+      fireEvent.change(field, { target: { value: "123456" } });
+      fireEvent.submit(field.closest("form")!);
+    });
+    expect(api.verify).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not check the code again while the page opens", async () => {
+    api.verify.mockResolvedValue({ ok: true });
+    mount();
+    const field = await toCodeStep();
+    fireEvent.change(field, { target: { value: "123456" } });
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalled());
+    fireEvent.submit(field.closest("form")!);
+    expect(api.verify).toHaveBeenCalledTimes(1);
+  });
+
   it("does not try a short code", async () => {
     mount();
     const field = await toCodeStep();

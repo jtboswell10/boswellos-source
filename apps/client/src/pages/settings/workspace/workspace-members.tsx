@@ -5,7 +5,6 @@ import SettingsTitle from "@/components/settings/settings-title.tsx";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import WorkspaceInvitesTable from "@/features/workspace/components/members/components/workspace-invites-table.tsx";
-import useUserRole from "@/hooks/use-user-role.tsx";
 import { useTranslation } from "react-i18next";
 import { useAtom } from "jotai";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
@@ -21,7 +20,6 @@ export default function WorkspaceMembers() {
     ? `${invitations.items.length}+`
     : invitations?.items.length;
   const [searchParams] = useSearchParams();
-  const { isAdmin } = useUserRole();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -68,7 +66,7 @@ export default function WorkspaceMembers() {
           withItemsBorders={false}
         />
 
-        {isAdmin && <WorkspaceInviteModal />}
+        <WorkspaceInviteModal />
       </Group>
 
       <Space h="lg" />

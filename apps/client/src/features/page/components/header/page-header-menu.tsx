@@ -14,8 +14,6 @@ import {
   IconPaperclip,
   IconPresentation,
   IconPrinter,
-  IconStar,
-  IconStarFilled,
   IconTemplate,
   IconTrash,
   IconWifiOff,
@@ -29,7 +27,7 @@ import { useDisclosure, useHotkeys } from "@mantine/hooks";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { useParams } from "react-router-dom";
 import { usePageQuery } from "@/features/page/queries/page-query.ts";
-import { buildPageUrl } from "@/features/page/page.utils.ts";
+import { buildPageUrl, getPageTitle } from "@/features/page/page.utils.ts";
 import { notifications } from "@mantine/notifications";
 import { getAppUrl } from "@/lib/config.ts";
 import { extractPageSlugId } from "@/lib";
@@ -55,11 +53,7 @@ import {
   PageVerificationMenuItem,
   PageVerificationModal,
 } from "@/ee/page-verification";
-import {
-  useFavoriteIds,
-  useAddFavoriteMutation,
-  useRemoveFavoriteMutation,
-} from "@/features/favorite/queries/favorite-query";
+import StarButton from "@/features/favorite/components/star-button";
 import {
   useWatchStatusQuery,
   useWatchPageMutation,
@@ -68,6 +62,9 @@ import {
 import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
 import { usePrintBlockReason } from "@/ee/security/hooks/use-disable-print.ts";
 import { AiPageMenuItems } from "@/boswell/ai/ai-page-menu-items.tsx";
+import { useIsPhone } from "@/boswell/layout/use-layout";
+import { PhoneMenuItems } from "@/boswell/layout/page/phone-menu-items";
+import { StartPageMenuItem } from "@/boswell/layout/page/start-page-menu-item";
 import { SaveTemplateModal } from "@/boswell/templates/save-template-modal";
 
 interface PageHeaderMenuProps {
@@ -82,6 +79,7 @@ export default function PageHeaderMenu({ readOnly }: PageHeaderMenuProps) {
     pageId: extractPageSlugId(pageSlug),
   });
   const isDeleted = !!page?.deletedAt;
+  const isPhone = useIsPhone();
 
   useHotkeys(
     [
@@ -115,6 +113,26 @@ export default function PageHeaderMenu({ readOnly }: PageHeaderMenuProps) {
     return null;
   }
 
+  const star = page?.id && (
+    <StarButton
+      type="page"
+      pageId={page.id}
+      name={getPageTitle(page.title, page.isBase, t)}
+      size={isPhone ? 22 : 20}
+    />
+  );
+
+  if (isPhone) {
+    return (
+      <>
+        <ConnectionWarning />
+        {star}
+        <ShareWindow readOnly={readOnly} />
+        <PageActionMenu readOnly={readOnly} />
+      </>
+    );
+  }
+
   return (
     <>
       <ConnectionWarning />
@@ -122,6 +140,8 @@ export default function PageHeaderMenu({ readOnly }: PageHeaderMenuProps) {
       {!readOnly && !page?.isBase && (
         <PageEditModeToggle pageId={page?.id} />
       )}
+
+      {star}
 
       <ShareWindow readOnly={readOnly} />
 
@@ -159,6 +179,7 @@ interface PageActionMenuProps {
 }
 function PageActionMenu({ readOnly }: PageActionMenuProps) {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const [, setHistoryModalOpen] = useAtom(historyAtoms);
   const clipboard = useClipboard({ timeout: 500 });
   const { pageSlug, spaceSlug } = useParams();
@@ -196,10 +217,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
   ] = useDisclosure(false);
   const [pageEditor] = useAtom(pageEditorAtom);
   const pageUpdatedAt = useTimeAgo(page?.updatedAt);
-  const favoriteIds = useFavoriteIds("page", page?.spaceId);
-  const addFavoriteMutation = useAddFavoriteMutation();
-  const removeFavoriteMutation = useRemoveFavoriteMutation();
-  const isFavorited = page?.id ? favoriteIds.has(page.id) : false;
   const { data: watchStatus } = useWatchStatusQuery(page?.id);
   const watchPage = useWatchPageMutation();
   const unwatchPage = useUnwatchPageMutation();
@@ -247,24 +264,14 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
     openPresentationModal();
   };
 
-  const handleToggleFavorite = () => {
-    if (!page?.id) return;
-    const params = { type: "page" as const, pageId: page.id };
-    if (isFavorited) {
-      removeFavoriteMutation.mutate(params);
-    } else {
-      addFavoriteMutation.mutate(params);
-    }
-  };
-
   return (
     <>
       <Menu
         shadow="xl"
         position="bottom-end"
-        offset={20}
-        width={230}
-        withArrow
+        offset={isPhone ? 4 : 20}
+        width={isPhone ? 280 : 230}
+        withArrow={!isPhone}
         arrowPosition="center"
       >
         <Menu.Target>
@@ -277,7 +284,21 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
           </ActionIcon>
         </Menu.Target>
 
-        <Menu.Dropdown>
+        <Menu.Dropdown
+          // The list is taller than a small phone; the bottom bar needs room too.
+          style={
+            isPhone
+              ? { maxHeight: "calc(100dvh - 130px)", overflowY: "auto" }
+              : undefined
+          }
+        >
+          {isPhone && (
+            <PhoneMenuItems
+              pageId={page?.id}
+              isBase={page?.isBase}
+              readOnly={readOnly}
+            />
+          )}
           {!page?.isBase && <AiPageMenuItems />}
           <Menu.Item
             leftSection={<IconLink size={16} />}
@@ -304,19 +325,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
             </Tooltip>
           )}
 
-          <Menu.Item
-            leftSection={
-              isFavorited ? (
-                <IconStarFilled size={16} color="var(--mantine-color-yellow-5)" />
-              ) : (
-                <IconStar size={16} />
-              )
-            }
-            onClick={handleToggleFavorite}
-          >
-            {isFavorited ? t("Remove from favorites") : t("Add to favorites")}
-          </Menu.Item>
-
           {watchStatus?.watching ? (
             <Menu.Item
               leftSection={<IconEyeOff size={16} />}
@@ -332,6 +340,8 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
               {t("Watch page")}
             </Menu.Item>
           )}
+
+          <StartPageMenuItem pageId={page?.id} />
 
           {!page?.isBase && <Menu.Divider />}
 

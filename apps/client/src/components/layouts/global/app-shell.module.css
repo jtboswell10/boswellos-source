@@ -5,15 +5,29 @@
 /* Mantine also slides top, height and the top padding; they must jump with the header when banners change */
 .navbar, .aside {
   transition-property: transform;
+}
 
-  @media (max-width: $mantine-breakpoint-sm) {
-    width: 350px;
+/* Fixed to the screen, so body's safe-area padding doesn't reach them */
+.header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+
+  /* Only the notch strip is left: one color with the page's bar under it */
+  &[data-bare] {
+    background-color: var(--mantine-color-body);
   }
+}
+
+.navbar {
+  outline: none;
+  padding-inline-start: env(safe-area-inset-left, 0px);
 }
 
 .mobileOverlay {
   position: fixed;
-  inset: var(--app-shell-header-offset, 0rem) 0 0;
+  /* Only ever shown on a page: leaves the page's own bar in reach */
+  inset: calc(var(--app-shell-header-offset, 0rem) + var(--page-header-height, 48px)) 0
+    var(--app-shell-footer-offset, 0rem);
   z-index: var(--mantine-z-index-app);
   background-color: rgba(0, 0, 0, 0.3);
   opacity: 0;
@@ -30,22 +44,14 @@
   transition-property: padding-left, padding-right;
 }
 
+/* Below the page's own bar, which holds the buttons that open and close this panel */
 .aside {
-  @media (max-width: $mantine-breakpoint-sm) {
-    margin-top: 45px;
-  }
-}
-
-.resizeHandle {
-  width: 3px;
-  cursor: col-resize;
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-
-  &:hover, &:active {
-    width: 5px;
-    background: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-5))
+  @media (max-width: 47.99em) {
+    width: min(350px, 100%);
+    top: calc(var(--app-shell-header-offset, 0rem) + var(--page-header-height, 48px));
+    height: calc(
+      100dvh - var(--app-shell-header-offset, 0rem) - var(--page-header-height, 48px) -
+        var(--app-shell-footer-offset, 0rem)
+    );
   }
 }

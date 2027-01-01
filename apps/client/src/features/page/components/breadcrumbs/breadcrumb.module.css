@@ -9,9 +9,9 @@
     line-height: inherit;
   }
 
-  .mantine-Breadcrumbs-breadcrumb {
-    min-width: 1px;
-    overflow: hidden;
+  /* Long names give way to each other instead of pushing the last one out. */
+  a {
+    min-width: 24px;
   }
 }
 
@@ -24,7 +24,4 @@
 
 .breadcrumbDiv {
   overflow: hidden;
-  @media (max-width: $mantine-breakpoint-sm) {
-    overflow: visible;
-  }
 }

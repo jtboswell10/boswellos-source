@@ -1,0 +1,214 @@
+/* BoswellOS layout (AGPL-3.0). */
+.menu {
+    --menu-row: 34px;
+    --menu-button: 24px;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: var(--mantine-spacing-xs);
+
+    @media (hover: none), (max-width: 47.99em) {
+        --menu-row: 44px;
+        --menu-button: 40px;
+    }
+
+    &[data-variant="phone"] {
+        --menu-row: 48px;
+        --menu-button: 44px;
+        overflow: hidden;
+        padding: 0;
+    }
+}
+
+.top {
+    flex-shrink: 0;
+    padding-bottom: var(--mantine-spacing-xs);
+}
+
+.new {
+    margin-top: 4px;
+    height: var(--menu-row);
+}
+
+.scroller {
+    position: relative;
+    flex: 1 1 0;
+    /* On a very short window the whole menu scrolls instead of squeezing this away. */
+    min-height: 12rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Room for the focus outline. */
+    padding: 2px;
+
+    [data-variant="phone"] > & {
+        min-height: 0;
+        padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) var(--mantine-spacing-md);
+        overscroll-behavior: contain;
+    }
+}
+
+.section {
+    padding-bottom: var(--mantine-spacing-sm);
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--menu-row);
+    padding-left: var(--mantine-spacing-xs);
+}
+
+.headingText {
+    margin: 0;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 600;
+    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.customize {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--menu-button);
+    padding: 0 var(--mantine-spacing-xs);
+    border-radius: var(--mantine-radius-sm);
+    font-size: var(--mantine-font-size-xs);
+    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+
+    @mixin hover {
+        background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+    }
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.link,
+.spaceLink {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+    min-width: 0;
+    min-height: var(--menu-row);
+    padding: 0 var(--mantine-spacing-xs);
+    border-radius: var(--mantine-radius-sm);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+    text-decoration: none;
+    color: light-dark(var(--mantine-color-gray-8), var(--mantine-color-dark-0));
+
+    &:focus-visible {
+        outline: 2px solid var(--mantine-primary-color-filled);
+        outline-offset: -2px;
+    }
+
+    [data-variant="phone"] & {
+        font-size: var(--mantine-font-size-md);
+    }
+}
+
+.link {
+    width: 100%;
+
+    @mixin hover {
+        background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+    }
+
+    &[data-active] {
+        background-color: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+        color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+    }
+}
+
+.label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 18px;
+    color: light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-2));
+}
+
+.mark {
+    flex-shrink: 0;
+}
+
+.spaceRow {
+    display: flex;
+    align-items: center;
+    border-radius: var(--mantine-radius-sm);
+
+    @mixin hover {
+        background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+    }
+
+    &[data-active] {
+        background-color: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+    }
+}
+
+.spaceLink {
+    flex: 1;
+}
+
+.caret,
+.action {
+    flex-shrink: 0;
+    width: var(--menu-button);
+    min-width: var(--menu-button);
+    height: var(--menu-button);
+}
+
+/* Only a mouse can bring these back by pointing, so only a mouse hides them. */
+@media (hover: hover) and (min-width: 48em) {
+    .spaceRow:not(:hover, :focus-within) .action:not([aria-expanded="true"]) {
+        opacity: 0;
+    }
+}
+
+.pages {
+    padding-left: var(--mantine-spacing-xs);
+    padding-bottom: 4px;
+}
+
+.note {
+    padding: 4px var(--mantine-spacing-xs);
+    font-size: var(--mantine-font-size-sm);
+    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.quietLink {
+    display: flex;
+    align-items: center;
+    min-height: var(--menu-row);
+    padding: 0 var(--mantine-spacing-xs);
+    border-radius: var(--mantine-radius-sm);
+    font-size: var(--mantine-font-size-sm);
+    text-decoration: none;
+    color: var(--mantine-color-anchor);
+
+    @mixin hover {
+        text-decoration: underline;
+    }
+}
+
+.rest {
+    flex-shrink: 0;
+    padding-top: var(--mantine-spacing-xs);
+    border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}

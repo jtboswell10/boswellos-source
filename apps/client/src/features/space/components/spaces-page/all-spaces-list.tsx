@@ -1,3 +1,4 @@
+import { useIsPhone } from "@/boswell/layout/use-layout";
 import {
   Table,
   Text,
@@ -102,6 +103,7 @@ export default function AllSpacesList({
 }: AllSpacesListProps) {
   const { t } = useTranslation();
   const watchedIds = useWatchedSpaceIds();
+  const isPhone = useIsPhone();
   const [settingsOpened, { open: openSettings, close: closeSettings }] =
     useDisclosure(false);
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export default function AllSpacesList({
 
       <Space h="md" />
 
-      <Table.ScrollContainer minWidth={500}>
+      <Table.ScrollContainer minWidth={isPhone ? 0 : 500}>
         <Table highlightOnHover verticalSpacing="sm" layout="fixed">
           <Table.Caption>
             <VisuallyHidden>
@@ -130,7 +132,7 @@ export default function AllSpacesList({
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("Space")}</Table.Th>
-              <Table.Th>{t("Members")}</Table.Th>
+              <Table.Th visibleFrom="sm">{t("Members")}</Table.Th>
               <Table.Th w={130}>
                 <VisuallyHidden>{t("Action")}</VisuallyHidden>
               </Table.Th>
@@ -192,7 +194,7 @@ export default function AllSpacesList({
                       </Group>
                     </Anchor>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td visibleFrom="sm">
                     <Text size="sm" style={{ whiteSpace: "nowrap" }}>
                       {formatMemberCount(space.memberCount, t)}
                     </Text>

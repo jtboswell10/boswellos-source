@@ -92,7 +92,7 @@ export default function Aside() {
               component
             ) : (
               <ScrollArea
-                style={{ height: "85vh" }}
+                style={{ flex: 1, minHeight: 0 }}
                 scrollbarSize={5}
                 type="scroll"
               >

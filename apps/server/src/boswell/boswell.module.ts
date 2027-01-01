@@ -9,9 +9,10 @@ import { BotWriteInterceptor } from './bot-guard/bot-write.interceptor';
 import { BoswellMigrationService } from './boswell-migration.service';
 import { CheckpointController } from './checkpoint/checkpoint.controller';
 import { BoswellChangesModule } from './changes/changes.module';
+import { BoswellLayoutModule } from './layout/layout.module';
 
 @Module({
-  imports: [PageModule, BoswellChangesModule],
+  imports: [PageModule, BoswellChangesModule, BoswellLayoutModule],
   controllers: [CheckpointController],
   providers: [
     ApiKeyService,

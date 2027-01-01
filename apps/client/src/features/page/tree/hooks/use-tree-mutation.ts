@@ -12,6 +12,7 @@ import {
   updateSpaceRoots,
 } from "@/features/page/tree/utils/utils.ts";
 import { dropOpToMovePayload } from "./drop-op-to-move-payload";
+import { useSpaceSlug } from "@/boswell/layout/page/use-space-slug";
 import { SpaceTreeNode } from "@/features/page/tree/types.ts";
 import { IPage } from "@/features/page/types/page.types.ts";
 import {
@@ -52,7 +53,9 @@ export function useTreeMutation(spaceId: string): UseTreeMutation {
   const removePageMutation = useRemovePageMutation(spaceId);
   const movePageMutation = useMovePageMutation();
   const navigate = useNavigate();
-  const { spaceSlug, pageSlug } = useParams();
+  const { pageSlug, spaceSlug: routeSlug } = useParams();
+  // The space these pages live in; the address may be another one.
+  const spaceSlug = useSpaceSlug(spaceId) ?? routeSlug;
   const emit = useQueryEmit();
 
   const handleMove = useCallback(

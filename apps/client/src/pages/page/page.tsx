@@ -25,6 +25,7 @@ import { useDisablePrint } from "@/ee/security/hooks/use-disable-print.ts";
 import { PageCover } from "@/features/page-cover/components/page-cover.tsx";
 import { PageFormattingToolbar } from "@/features/editor/components/fixed-toolbar/fixed-toolbar";
 import { usePageEditLockCheck } from "@/ee/page-verification/hooks/use-page-edit-mode";
+import { PhonePageBarWhileWaiting } from "@/boswell/layout/page/phone-page-bar";
 import {
   BaseLoadingTitle,
   PageLoadingContent,
@@ -44,15 +45,18 @@ export default function Page() {
     <ErrorBoundary
       resetKeys={[pageSlug]}
       fallbackRender={({ resetErrorBoundary }) => (
-        <EmptyState
-          icon={IconAlertTriangle}
-          title={t("Failed to load page. An error occurred.")}
-          action={
-            <Button variant="default" size="sm" mt="xs" onClick={resetErrorBoundary}>
-              {t("Try again")}
-            </Button>
-          }
-        />
+        <>
+          <PhonePageBarWhileWaiting />
+          <EmptyState
+            icon={IconAlertTriangle}
+            title={t("Failed to load page. An error occurred.")}
+            action={
+              <Button variant="default" size="sm" mt="xs" onClick={resetErrorBoundary}>
+                {t("Try again")}
+              </Button>
+            }
+          />
+        </>
       )}
     >
       <PageContent pageSlug={pageSlug} />

@@ -1,0 +1,116 @@
+/* BoswellOS layout (AGPL-3.0). */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  container-type: inline-size;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-height: 52px;
+  padding: 6px var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+  text-decoration: none;
+
+  @mixin hover {
+    background-color: light-dark(
+      var(--mantine-color-gray-1),
+      var(--mantine-color-dark-6)
+    );
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: -2px;
+  }
+}
+
+.icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.meta > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta > * + *::before {
+  content: "\00b7";
+  margin: 0 6px;
+}
+
+/* The time stays whole; long names give way. */
+.meta > .fixed {
+  flex: none;
+}
+
+.avatar {
+  display: none;
+}
+
+/* A narrow row has room for the space and the time, not the editor too. */
+@container (max-width: 39.99rem) {
+  .space ~ .editor {
+    display: none;
+  }
+}
+
+/* By the list's own width: the sidebar takes a varying share of the screen. */
+@container (min-width: 40rem) {
+  .text {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-md);
+  }
+
+  .title {
+    flex: 1;
+  }
+
+  .meta {
+    max-width: 60%;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  /* Equal caps, so one long name can't squeeze a short one to nothing. */
+  .meta > :not(:last-child) {
+    max-width: 8.5rem;
+  }
+
+  .avatar {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+}

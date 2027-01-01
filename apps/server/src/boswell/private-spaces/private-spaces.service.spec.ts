@@ -2,7 +2,7 @@ import { PrivateSpacesService } from './private-spaces.service';
 
 const user = { id: 'u1' } as any;
 const ws = { id: 'w1' } as any;
-const row = (over = {}) => ({ id: 's1', name: 'Private', slug: 'privateab', creatorId: 'u1', ...over });
+const row = (over = {}) => ({ id: 's1', name: 'My private space', slug: 'privateab', creatorId: 'u1', ...over });
 
 function build(over: { found?: any[]; trashed?: any; create?: jest.Mock } = {}) {
   const found = [...(over.found ?? [undefined])];
@@ -18,11 +18,12 @@ describe('PrivateSpacesService', () => {
   it('makes one marked personal for someone who has none', async () => {
     const { service, spaces } = build();
     expect(await service.ensure(user, ws)).toEqual({
-      space: { id: 's1', name: 'Private', slug: 'privateab' },
+      space: { id: 's1', name: 'My private space', slug: 'privateab' },
       created: true,
     });
     const [who, wsId, dto, , options] = spaces.createSpace.mock.calls[0] as any[];
     expect([who, wsId, options]).toEqual([user, 'w1', { isPersonal: true }]);
+    expect(dto.name).toBe('My private space');
     expect(dto.slug).toMatch(/^private[0-9a-f]{10}$/);
   });
 

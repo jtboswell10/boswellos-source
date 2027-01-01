@@ -94,6 +94,24 @@ export interface ICreateInvite {
   emails: string[];
   groupIds: string[];
   message?: string;
+  spaceIds?: string[];
+  spaceRole?: "reader" | "writer";
+}
+
+export interface ICreateInviteResult {
+  // already a member, or holding an invitation that still works
+  notInvited: string[];
+}
+
+export interface IInvitePreviewParams {
+  groupIds: string[];
+  spaceIds: string[];
+}
+
+export interface IInvitePreview {
+  spaces: { id: string; name: string | null }[];
+  // spaces they would see that the inviter can't
+  otherCount: number;
 }
 
 export interface IInvitation {
@@ -105,6 +123,8 @@ export interface IInvitation {
   createdAt: Date;
   expiresAt: Date;
   enforceSso: boolean;
+  invitedByName?: string | null;
+  workspaceName?: string | null;
 }
 
 export interface IInvitationLink {

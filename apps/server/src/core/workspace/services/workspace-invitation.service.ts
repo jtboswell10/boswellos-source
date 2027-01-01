@@ -50,6 +50,8 @@ import {
 import { INVITATION_EXPIRY_DAYS } from '../workspace.constants';
 import { addDays } from 'date-fns';
 import { WorkspaceSeatService } from './workspace-seat.service';
+import { InviteSpacesService } from '../../../boswell/invites/invite-spaces.service';
+import { SpaceRole } from '../../../common/helpers/types/permission';
 
 @Injectable()
 export class WorkspaceInvitationService {
@@ -66,6 +68,7 @@ export class WorkspaceInvitationService {
     private readonly environmentService: EnvironmentService,
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
     private readonly workspaceSeatService: WorkspaceSeatService,
+    private readonly inviteSpacesService: InviteSpacesService,
   ) {}
 
   async getInvitations(workspaceId: string, pagination: PaginationOptions) {
@@ -96,9 +99,16 @@ export class WorkspaceInvitationService {
   async getInvitationById(invitationId: string, workspace: Workspace) {
     const invitation = await this.db
       .selectFrom('workspaceInvitations')
-      .select(['id', 'email', 'createdAt', 'expiresAt'])
-      .where('id', '=', invitationId)
-      .where('workspaceId', '=', workspace.id)
+      .leftJoin('users', 'users.id', 'workspaceInvitations.invitedById')
+      .select([
+        'workspaceInvitations.id',
+        'workspaceInvitations.email',
+        'workspaceInvitations.createdAt',
+        'workspaceInvitations.expiresAt',
+        'users.name as invitedByName',
+      ])
+      .where('workspaceInvitations.id', '=', invitationId)
+      .where('workspaceInvitations.workspaceId', '=', workspace.id)
       .executeTakeFirst();
 
     if (!invitation) {
@@ -109,7 +119,11 @@ export class WorkspaceInvitationService {
       throw new BadRequestException('Invitation has expired');
     }
 
-    return { ...invitation, enforceSso: workspace.enforceSso };
+    return {
+      ...invitation,
+      workspaceName: workspace.name,
+      enforceSso: workspace.enforceSso,
+    };
   }
 
   async getInvitationTokenById(invitationId: string, workspaceId: string) {
@@ -131,13 +145,20 @@ export class WorkspaceInvitationService {
     inviteUserDto: InviteUserDto,
     workspace: Workspace,
     authUser: User,
-  ): Promise<void> {
+  ): Promise<{ notInvited: string[] }> {
     const { emails, role, groupIds } = inviteUserDto;
+    const spaceRole = inviteUserDto.spaceRole ?? SpaceRole.WRITER;
     const message = normalizeInvitationMessage(inviteUserDto.message);
 
     if (isAdminActingOnOwner(authUser.role, role)) {
       throw new ForbiddenException();
     }
+
+    const spaceIds = await this.inviteSpacesService.assertCanGrant(
+      authUser,
+      workspace.id,
+      inviteUserDto.spaceIds,
+    );
 
     await this.workspaceSeatService.assertSeatsAvailable(workspace.id);
 
@@ -208,6 +229,13 @@ export class WorkspaceInvitationService {
           )
           .returningAll()
           .execute();
+
+        await this.inviteSpacesService.replaceForInvitations(
+          trx,
+          invites.map((invitation) => invitation.id),
+          spaceIds,
+          spaceRole,
+        );
       });
     } catch (err) {
       this.logger.error(`createInvitation - ${err}`);
@@ -244,10 +272,17 @@ export class WorkspaceInvitationService {
           },
           metadata: {
             groupIds: invitation.groupIds,
+            ...(spaceIds.length > 0 ? { spaceIds, spaceRole } : {}),
           },
         });
       }
     }
+
+    // members and live invitations are left as they were; the inviter is told
+    const invited = new Set(invites.map((invitation) => invitation.email));
+    return {
+      notInvited: [...new Set(emails)].filter((email) => !invited.has(email)),
+    };
   }
 
   async acceptInvitation(
@@ -282,6 +317,7 @@ export class WorkspaceInvitationService {
     await this.workspaceSeatService.assertSeatForNewMember(workspace.id);
 
     let newUser: User;
+    let joinedSpaceIds: string[] = [];
 
     try {
       await executeTx(this.db, async (trx) => {
@@ -332,6 +368,13 @@ export class WorkspaceInvitationService {
               .execute();
           }
         }
+
+        joinedSpaceIds = await this.inviteSpacesService.joinSpaces(
+          trx,
+          invitation,
+          newUser.id,
+          workspace.id,
+        );
 
         // delete invitation record
         await trx
@@ -386,6 +429,7 @@ export class WorkspaceInvitationService {
       metadata: {
         source: 'invitation',
         invitationId: invitation.id,
+        ...(joinedSpaceIds.length > 0 ? { spaceIds: joinedSpaceIds } : {}),
       },
     });
 

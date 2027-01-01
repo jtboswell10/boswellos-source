@@ -1,0 +1,99 @@
+/* BoswellOS layout (AGPL-3.0). */
+.group {
+    padding: var(--mantine-spacing-xs);
+    margin-bottom: var(--mantine-spacing-sm);
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+    border-radius: var(--mantine-radius-md);
+
+    &[data-over] {
+        border-color: var(--mantine-primary-color-filled);
+    }
+}
+
+.groupTitle {
+    margin: 0 0 4px;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+
+    &[data-dragging] {
+        opacity: 0.4;
+    }
+
+    &[data-edge]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: var(--mantine-primary-color-filled);
+    }
+
+    &[data-edge="top"]::after {
+        top: -1px;
+    }
+
+    &[data-edge="bottom"]::after {
+        bottom: -1px;
+    }
+}
+
+.grip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    cursor: grab;
+    color: light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-2));
+}
+
+.name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--mantine-font-size-sm);
+}
+
+.step {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+
+    &[aria-disabled] {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+    @media (hover: none), (max-width: 47.99em) {
+        width: 40px;
+        height: 44px;
+    }
+}
+
+.select {
+    flex-shrink: 0;
+    width: 140px;
+}
+
+.footer {
+    position: sticky;
+    bottom: 0;
+    /* Above the arrows inside the select boxes. */
+    z-index: 2;
+    padding: var(--mantine-spacing-sm) 0;
+    background-color: var(--mantine-color-body);
+}

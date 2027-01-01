@@ -4,6 +4,7 @@ import {
   IsArray,
   IsEmail,
   IsEnum,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -11,7 +12,8 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { InviteUserRole } from '../../../common/helpers/types/permission';
+import { PickType } from '@nestjs/mapped-types';
+import { InviteUserRole, SpaceRole } from '../../../common/helpers/types/permission';
 import { NoUrls } from '../../../common/validators/no-urls.validator';
 
 export class InviteUserDto {
@@ -39,7 +41,24 @@ export class InviteUserDto {
   @IsString()
   @MaxLength(500)
   message?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(25, {
+    message: 'you cannot share more than 25 spaces at a time',
+  })
+  @IsUUID('all', { each: true })
+  spaceIds?: string[];
+
+  @IsOptional()
+  @IsIn([SpaceRole.READER, SpaceRole.WRITER])
+  spaceRole?: string;
 }
+
+export class PreviewInviteDto extends PickType(InviteUserDto, [
+  'groupIds',
+  'spaceIds',
+] as const) {}
 
 export class InvitationIdDto {
   @IsUUID()

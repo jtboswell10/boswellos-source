@@ -1,8 +1,7 @@
-import { AppShell, Box, Container, rem } from "@mantine/core";
+import { AppShell, Box, rem } from "@mantine/core";
 import React, { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { matchPath, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import SettingsSidebar from "@/components/settings/settings-sidebar.tsx";
 import { useAtom } from "jotai";
 import {
   asideStateAtom,
@@ -10,23 +9,27 @@ import {
   mobileSidebarAtom,
   sidebarWidthAtom,
 } from "@/components/layouts/global/hooks/atoms/sidebar-atom.ts";
-import { SpaceSidebar } from "@/features/space/components/sidebar/space-sidebar.tsx";
-import { lazyWithPrefetch } from "@/lib/lazy-prefetch.ts";
-
-const AiChatSidebar = lazyWithPrefetch(
-  () => import("@/ee/ai-chat/components/ai-chat-sidebar.tsx"),
-);
 import { AppHeader } from "@/components/layouts/global/app-header.tsx";
 import Aside from "@/components/layouts/global/aside.tsx";
 import classes from "./app-shell.module.css";
 import { useTrialEndAction } from "@/ee/hooks/use-trial-end-action.tsx";
 import AnnouncementBanners from "@/ee/announcement/components/announcement-banners.tsx";
-import GlobalSidebar from "@/components/layouts/global/global-sidebar.tsx";
 import { ASIDE_PANEL_ID } from "@/hooks/use-toggle-aside.tsx";
 import { LicenseBar } from "@/ee/licence/components/license-bar.tsx";
 import { useLicenseReminder } from "@/ee/licence/hooks/use-license-reminder.ts";
 import { MAIN_CONTENT_ID, SkipToMain } from "@/components/ui/skip-to-main.tsx";
 import { AiPanel } from "@/boswell/ai/ai-panel.tsx";
+import { useIsPhone } from "@/boswell/layout/use-layout.ts";
+import { LayoutSidebar } from "@/boswell/layout/sidebar/layout-sidebar.tsx";
+import { CustomizeModal } from "@/boswell/layout/sidebar/customize-modal.tsx";
+import {
+  BottomBar,
+  SPACES_PANEL_ID,
+  SPACES_TAB_ID,
+} from "@/boswell/layout/shell/bottom-bar.tsx";
+import { NewPanel } from "@/boswell/layout/shell/new-panel.tsx";
+import { SettingsLayout } from "@/boswell/layout/shell/settings-layout.tsx";
+import { SidebarResizer } from "@/boswell/layout/shell/sidebar-resizer.tsx";
 
 export default function GlobalAppShell({
   children,
@@ -41,63 +44,23 @@ export default function GlobalAppShell({
   const [desktopOpened] = useAtom(desktopSidebarAtom);
   const [{ isAsideOpen, tab: asideTab }, setAsideState] =
     useAtom(asideStateAtom);
-  const [sidebarWidth, setSidebarWidth] = useAtom(sidebarWidthAtom);
-  const [isResizing, setIsResizing] = useState(false);
+  const [sidebarWidth] = useAtom(sidebarWidthAtom);
   const [announcementsHeight, setAnnouncementsHeight] = useState(0);
   const licenseReminder = useLicenseReminder();
-  const sidebarRef = useRef(null);
-
-  const startResizing = React.useCallback((mouseDownEvent) => {
-    mouseDownEvent.preventDefault();
-    setIsResizing(true);
-  }, []);
-
-  const stopResizing = React.useCallback(() => {
-    setIsResizing(false);
-  }, []);
-
-  const resize = React.useCallback(
-    (mouseMoveEvent) => {
-      if (isResizing) {
-        const newWidth =
-          mouseMoveEvent.clientX -
-          sidebarRef.current.getBoundingClientRect().left;
-        if (newWidth < 220) {
-          setSidebarWidth(220);
-          return;
-        }
-        if (newWidth > 600) {
-          setSidebarWidth(600);
-          return;
-        }
-        setSidebarWidth(newWidth);
-      }
-    },
-    [isResizing],
-  );
-
-  useEffect(() => {
-    //https://codesandbox.io/p/sandbox/kz9de
-    window.addEventListener("mousemove", resize);
-    window.addEventListener("mouseup", stopResizing);
-    return () => {
-      window.removeEventListener("mousemove", resize);
-      window.removeEventListener("mouseup", stopResizing);
-    };
-  }, [resize, stopResizing]);
+  const navbarRef = useRef<HTMLDivElement>(null);
+  const isPhone = useIsPhone();
 
   const location = useLocation();
   const isSettingsRoute = location.pathname.startsWith("/settings");
-  const isSpaceRoute = location.pathname.startsWith("/s/");
-  const isAiRoute = location.pathname.startsWith("/ai");
   const isPageRoute = location.pathname.includes("/p/");
-  const showGlobalSidebar = !isSpaceRoute && !isSettingsRoute && !isAiRoute;
-  const isMobileOverlayOpened = mobileOpened || (isPageRoute && isAsideOpen);
+  // On a phone the page brings its own top bar, so ours steps aside.
+  const showAppHeader = !(
+    isPhone && matchPath("/s/:spaceSlug/p/:pageSlug", location.pathname)
+  );
+  const menuOpened = isPhone ? mobileOpened : desktopOpened;
+  const isAsideOverlayOpened = isPageRoute && isAsideOpen;
 
-  const closeMobilePanels = () => {
-    setMobileOpened(false);
-    setAsideState((s) => ({ ...s, isAsideOpen: false }));
-  };
+  const closeAside = () => setAsideState((s) => ({ ...s, isAsideOpen: false }));
 
   // On mobile only one panel fits; whichever opened last wins
   useEffect(() => {
@@ -108,14 +71,34 @@ export default function GlobalAppShell({
     if (mobileOpened) setAsideState((s) => ({ ...s, isAsideOpen: false }));
   }, [mobileOpened]);
 
+  // Going anywhere closes the phone's Spaces panel
+  useEffect(() => {
+    setMobileOpened(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (isPhone && mobileOpened) navbarRef.current?.focus();
+  }, [isPhone, mobileOpened]);
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent) => {
+    // A menu inside the panel that used the key has already claimed it
+    if (event.key !== "Escape" || !isPhone || event.defaultPrevented) return;
+    setMobileOpened(false);
+    document.getElementById(SPACES_TAB_ID)?.focus();
+  };
+
   return (
     <>
       <SkipToMain />
       <AppShell
-      // Mantine reads numeric sizes as rem; the measured banner height is in px
-      header={{ height: `calc(${rem(45)} + ${announcementsHeight}px)` }}
+      // Mantine reads numeric sizes as rem; the measured banner height is in px.
+      // The notch is counted here, so whatever sits below the header clears it,
+      // the page's own bar on a phone included.
+      header={{
+        height: `calc(${showAppHeader ? rem(45) : "0px"} + ${announcementsHeight}px + env(safe-area-inset-top, 0px))`,
+      }}
       navbar={{
-        width: isSpaceRoute ? sidebarWidth : 300,
+        width: sidebarWidth,
         breakpoint: "sm",
         collapsed: {
           mobile: !mobileOpened,
@@ -131,7 +114,11 @@ export default function GlobalAppShell({
       }
       padding="md"
     >
-      <AppShell.Header className={classes.header}>
+      <AppShell.Header
+        className={classes.header}
+        mod={{ bare: !showAppHeader }}
+        withBorder={showAppHeader || announcementsHeight > 0}
+      >
         {!sessionPending && (
           <>
             <AnnouncementBanners
@@ -152,49 +139,45 @@ export default function GlobalAppShell({
                   : undefined
               }
             />
-            <Box px="md" h={45}>
-              <AppHeader />
-            </Box>
+            {showAppHeader && (
+              <Box px={{ base: 0, sm: "md" }} h={45}>
+                <AppHeader />
+              </Box>
+            )}
           </>
         )}
       </AppShell.Header>
       <AppShell.Navbar
         className={classes.navbar}
         withBorder={false}
-        ref={sidebarRef}
-        aria-label={
-          isSpaceRoute
-            ? t("Space navigation")
-            : isSettingsRoute
-              ? t("Settings navigation")
-              : isAiRoute
-                ? t("AI navigation")
-                : t("Main navigation")
-        }
+        ref={navbarRef}
+        id={SPACES_PANEL_ID}
+        tabIndex={-1}
+        aria-label={t("Main navigation")}
+        // Slid off the screen, so the keyboard must not reach it either
+        inert={!menuOpened}
+        onKeyDown={handleMenuKeyDown}
       >
-        {!sessionPending && (
-          <>
-            {isSpaceRoute && (
-              <>
-                <div className={classes.resizeHandle} onMouseDown={startResizing} />
-                <SpaceSidebar />
-              </>
-            )}
-            {isSettingsRoute && <SettingsSidebar />}
-            {isAiRoute && (
-              <React.Suspense fallback={null}>
-                <AiChatSidebar />
-              </React.Suspense>
-            )}
-            {showGlobalSidebar && <GlobalSidebar />}
-          </>
-        )}
+        {!sessionPending &&
+          (isPhone ? (
+            mobileOpened && (
+              <LayoutSidebar
+                variant="phone"
+                onNavigate={() => setMobileOpened(false)}
+              />
+            )
+          ) : (
+            <>
+              <SidebarResizer />
+              <LayoutSidebar variant="desktop" />
+            </>
+          ))}
       </AppShell.Navbar>
       <Box
         hiddenFrom="sm"
         className={classes.mobileOverlay}
-        mod={{ opened: isMobileOverlayOpened }}
-        onClick={closeMobilePanels}
+        mod={{ opened: isAsideOverlayOpened }}
+        onClick={closeAside}
       />
       <AppShell.Main
         id={MAIN_CONTENT_ID}
@@ -202,9 +185,7 @@ export default function GlobalAppShell({
         className={classes.main}
       >
         {isSettingsRoute ? (
-          <Container size={900} pb={80}>
-            {children}
-          </Container>
+          <SettingsLayout pending={sessionPending}>{children}</SettingsLayout>
         ) : (
           children
         )}
@@ -233,7 +214,14 @@ export default function GlobalAppShell({
         </AppShell.Aside>
       )}
     </AppShell>
-    {!sessionPending && <AiPanel />}
+    {isPhone && <BottomBar />}
+    {!sessionPending && (
+      <>
+        <AiPanel />
+        <NewPanel />
+        <CustomizeModal />
+      </>
+    )}
     </>
   );
 }

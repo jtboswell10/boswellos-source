@@ -522,6 +522,12 @@ export interface UserTokens {
   workspaceId: string | null;
 }
 
+export interface BoswellInvitationSpaces {
+  invitationId: string;
+  role: string;
+  spaceId: string;
+}
+
 export interface WorkspaceInvitations {
   createdAt: Generated<Timestamp>;
   email: string | null;
@@ -897,6 +903,7 @@ export interface DB {
   userSessions: UserSessions;
   userTokens: UserTokens;
   watchers: Watchers;
+  boswellInvitationSpaces: BoswellInvitationSpaces;
   workspaceInvitations: WorkspaceInvitations;
   workspaces: Workspaces;
   oauthAuthorizationCodes: OauthAuthorizationCodes;

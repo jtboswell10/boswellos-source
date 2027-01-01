@@ -34,6 +34,9 @@ vi.mock("@/features/page/queries/page-query", () => ({
 }));
 vi.mock("../hooks/use-tree-mutation", () => ({ useTreeMutation: () => ({}) }));
 vi.mock("./space-tree-node-menu", () => ({ NodeMenu: () => null }));
+vi.mock("@/boswell/layout/page/use-space-slug", () => ({
+  useSpaceSlug: () => "team",
+}));
 vi.mock("@/components/ui/emoji-picker", () => ({ default: () => null }));
 vi.mock("@tanstack/react-virtual", () => ({
   useVirtualizer: ({ count }: { count: number }) => ({

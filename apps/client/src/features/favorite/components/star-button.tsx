@@ -41,6 +41,9 @@ export default function StarButton(props: StarButtonProps) {
   const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    // The star already shows the new state; a second request now could
+    // overtake the first.
+    if (isPending) return;
 
     const params: ToggleFavoriteParams = {
       type,
@@ -90,9 +93,7 @@ export default function StarButton(props: StarButtonProps) {
         variant="subtle"
         color={isFavorited ? "yellow" : "gray"}
         aria-label={ariaLabel}
-        aria-pressed={isFavorited}
         onClick={handleToggle}
-        loading={isPending}
       >
         {isFavorited ? (
           <IconStarFilled size={size} />

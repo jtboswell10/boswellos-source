@@ -21,6 +21,7 @@ import {
   AcceptInviteDto,
   InvitationIdDto,
   InviteUserDto,
+  PreviewInviteDto,
   RevokeInviteDto,
 } from '../dto/invitation.dto';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
@@ -39,6 +40,7 @@ import { RemoveWorkspaceUserDto } from '../dto/remove-workspace-user.dto';
 import { ListWorkspaceUsersDto } from '../dto/list-workspace-users.dto';
 import { resolveWorkspaceUserListStatus } from '../workspace.util';
 import { WorkspaceRepo } from '@docmost/db/repos/workspace/workspace.repo';
+import { InviteSpacesService } from '../../../boswell/invites/invite-spaces.service';
 import { ApiKeyScope } from '../../../common/decorators/api-key-scope.decorator';
 
 @UseGuards(JwtAuthGuard)
@@ -51,6 +53,7 @@ export class WorkspaceController {
     private readonly workspaceRepo: WorkspaceRepo,
     private environmentService: EnvironmentService,
     private licenseCheckService: LicenseCheckService,
+    private readonly inviteSpacesService: InviteSpacesService,
   ) {}
 
   @Public()
@@ -262,6 +265,28 @@ export class WorkspaceController {
       inviteUserDto,
       workspace,
       user,
+    );
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('invites/preview')
+  async previewInvite(
+    @Body() dto: PreviewInviteDto,
+    @AuthUser() user: User,
+    @AuthWorkspace() workspace: Workspace,
+  ) {
+    const ability = this.workspaceAbility.createForUser(user, workspace);
+    if (
+      ability.cannot(WorkspaceCaslAction.Manage, WorkspaceCaslSubject.Member)
+    ) {
+      throw new ForbiddenException();
+    }
+
+    return this.inviteSpacesService.preview(
+      user,
+      workspace.id,
+      dto.groupIds,
+      dto.spaceIds,
     );
   }
 

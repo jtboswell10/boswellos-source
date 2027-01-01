@@ -34,6 +34,7 @@ vi.mock("@/features/websocket/use-query-emit.ts", () => ({ useQueryEmit: () => v
 vi.mock("@mantine/notifications", () => ({ notifications: { show: mocks.show } }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock("@/lib/config.ts", () => ({ getSpaceUrl: () => "/s/general" }));
+vi.mock("@/boswell/layout/page/use-space-slug", () => ({ useSpaceSlug: () => "general" }));
 
 const made = {
   id: "page-9",

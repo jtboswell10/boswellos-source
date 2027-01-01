@@ -4,6 +4,7 @@ import { WorkspaceController } from './controllers/workspace.controller';
 import { SpaceModule } from '../space/space.module';
 import { WorkspaceInvitationService } from './services/workspace-invitation.service';
 import { WorkspaceSeatService } from './services/workspace-seat.service';
+import { InviteSpacesService } from '../../boswell/invites/invite-spaces.service';
 import { TokenModule } from '../auth/token.module';
 import { IntegrationModule } from '../integration/integration.module';
 
@@ -14,6 +15,7 @@ import { IntegrationModule } from '../integration/integration.module';
     WorkspaceService,
     WorkspaceInvitationService,
     WorkspaceSeatService,
+    InviteSpacesService,
   ],
   exports: [WorkspaceService, WorkspaceSeatService],
 })

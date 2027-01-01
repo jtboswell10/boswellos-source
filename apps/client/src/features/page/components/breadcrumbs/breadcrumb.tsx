@@ -1,188 +1,112 @@
-import { useAtomValue } from "jotai";
-import { treeDataAtom } from "@/features/page/tree/atoms/tree-data-atom.ts";
-import React, { useCallback, useEffect, useState } from "react";
-import { findBreadcrumbPath } from "@/features/page/tree/utils";
 import {
-  Button,
-  Anchor,
-  Popover,
-  Breadcrumbs,
   ActionIcon,
+  Anchor,
+  Breadcrumbs,
+  Button,
+  Popover,
   Text,
   Tooltip,
 } from "@mantine/core";
-import { IconCornerDownRightDouble, IconDots } from "@tabler/icons-react";
-import { Link, useParams } from "react-router-dom";
-import classes from "./breadcrumb.module.css";
-import { SpaceTreeNode } from "@/features/page/tree/types.ts";
-import { buildPageUrl, getPageTitle } from "@/features/page/page.utils.ts";
+import { IconDots } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
-import { usePageQuery } from "@/features/page/queries/page-query.ts";
-import { extractPageSlugId } from "@/lib";
-import { useMediaQuery } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router-dom";
+import { type PathPage, usePagePath } from "@/boswell/layout/page/use-page-path";
+import { buildPageUrl, getPageTitle } from "@/features/page/page.utils.ts";
+import { usePageQuery } from "@/features/page/queries/page-query.ts";
+import { useGetSpaceBySlugQuery } from "@/features/space/queries/space-query.ts";
+import { extractPageSlugId } from "@/lib";
+import { getSpaceUrl } from "@/lib/config.ts";
+import classes from "./breadcrumb.module.css";
 
-function getTitle(node: SpaceTreeNode, t: TFunction) {
+function getTitle(node: PathPage, t: TFunction) {
   const name = getPageTitle(node.name, node.isBase, t);
-  if (node.icon) {
-    return `${node.icon} ${name}`;
-  }
-  return name;
+  return node.icon ? `${node.icon} ${name}` : name;
 }
 
+/** The space, then the pages above this one, then this page. */
 export default function Breadcrumb() {
   const { t } = useTranslation();
-  const treeData = useAtomValue(treeDataAtom);
-  const [breadcrumbNodes, setBreadcrumbNodes] = useState<
-    SpaceTreeNode[] | null
-  >(null);
-  const { pageSlug, spaceSlug } = useParams();
-  const { data: currentPage } = usePageQuery({
-    pageId: extractPageSlugId(pageSlug),
-  });
-  const isMobile = useMediaQuery("(max-width: 48em)");
+  const { pageSlug, spaceSlug: routeSlug } = useParams();
+  const { data: page } = usePageQuery({ pageId: extractPageSlugId(pageSlug) });
+  const spaceSlug = page?.space?.slug ?? routeSlug;
+  const { data: space } = useGetSpaceBySlugQuery(spaceSlug);
+  const spaceName = page?.space?.name ?? space?.name;
+  const path = usePagePath();
 
-  useEffect(() => {
-    if (treeData?.length > 0 && currentPage) {
-      const breadcrumb = findBreadcrumbPath(treeData, currentPage.id);
-      setBreadcrumbNodes(breadcrumb || null);
-    }
-  }, [currentPage?.id, treeData]);
-
-  const HiddenNodesTooltipContent = () =>
-    breadcrumbNodes?.slice(1, -1).map((node) => (
-      <Button.Group orientation="vertical" key={node.id}>
-        <Button
-          justify="start"
-          component={Link}
-          to={buildPageUrl(spaceSlug, node.slugId, node.name)}
-          variant="default"
-          style={{ border: "none" }}
-        >
-          <Text fz={"sm"} className={classes.truncatedText}>
-            {getTitle(node, t)}
-          </Text>
-        </Button>
-      </Button.Group>
-    ));
-
-  const MobileHiddenNodesTooltipContent = () =>
-    breadcrumbNodes?.map((node) => (
-      <Button.Group orientation="vertical" key={node.id}>
-        <Button
-          justify="start"
-          component={Link}
-          to={buildPageUrl(spaceSlug, node.slugId, node.name)}
-          variant="default"
-          style={{ border: "none" }}
-        >
-          <Text fz={"sm"} className={classes.truncatedText}>
-            {getTitle(node, t)}
-          </Text>
-        </Button>
-      </Button.Group>
-    ));
-
-  const renderAnchor = useCallback(
-    (node: SpaceTreeNode, isCurrent = false) => (
-      <Tooltip label={getPageTitle(node.name, node.isBase, t)} key={node.id}>
-        <Anchor
-          component={Link}
-          to={buildPageUrl(spaceSlug, node.slugId, node.name)}
-          underline="never"
-          fz="sm"
-          key={node.id}
-          className={classes.truncatedText}
-          aria-current={isCurrent ? "page" : undefined}
-        >
-          {getTitle(node, t)}
-        </Anchor>
-      </Tooltip>
-    ),
-    [spaceSlug, t],
+  const renderLink = (key: string, to: string, label: string, isCurrent = false) => (
+    <Tooltip label={label} key={key}>
+      <Anchor
+        component={Link}
+        to={to}
+        underline="never"
+        fz="sm"
+        className={classes.truncatedText}
+        aria-current={isCurrent ? "page" : undefined}
+      >
+        {label}
+      </Anchor>
+    </Tooltip>
   );
 
-  const getBreadcrumbItems = () => {
-    if (!breadcrumbNodes) return [];
-
-    if (breadcrumbNodes.length > 3) {
-      const firstNode = breadcrumbNodes[0];
-      //const secondLastNode = breadcrumbNodes[breadcrumbNodes.length - 2];
-      const lastNode = breadcrumbNodes[breadcrumbNodes.length - 1];
-
-      return [
-        renderAnchor(firstNode),
-        <Popover
-          width={250}
-          position="bottom"
-          withArrow
-          shadow="xl"
-          key="hidden-nodes"
-        >
-          <Popover.Target>
-            <ActionIcon
-              color="gray"
-              variant="transparent"
-              aria-label={t("Show hidden breadcrumbs")}
-            >
-              <IconDots size={20} stroke={2} />
-            </ActionIcon>
-          </Popover.Target>
-          <Popover.Dropdown>
-            <HiddenNodesTooltipContent />
-          </Popover.Dropdown>
-        </Popover>,
-        //renderAnchor(secondLastNode),
-        renderAnchor(lastNode, true),
-      ];
-    }
-
-    return breadcrumbNodes.map((node, i) =>
-      renderAnchor(node, i === breadcrumbNodes.length - 1),
+  const renderPage = (node: PathPage) =>
+    renderLink(
+      node.id,
+      buildPageUrl(spaceSlug, node.slugId, node.name),
+      getTitle(node, t),
+      node === path[path.length - 1],
     );
-  };
 
-  const getMobileBreadcrumbItems = () => {
-    if (!breadcrumbNodes) return [];
-
-    if (breadcrumbNodes.length > 0) {
-      return [
-        <Popover
-          width={250}
-          position="bottom"
-          withArrow
-          shadow="xl"
-          key="mobile-hidden-nodes"
-        >
-          <Popover.Target>
-            <Tooltip label={t("Breadcrumbs")}>
+  const items =
+    path.length > 3
+      ? [
+          renderPage(path[0]),
+          <Popover
+            width={250}
+            position="bottom"
+            withArrow
+            shadow="xl"
+            key="hidden-nodes"
+          >
+            <Popover.Target>
               <ActionIcon
                 color="gray"
                 variant="transparent"
-                aria-label={t("Breadcrumbs")}
+                aria-label={t("Show hidden breadcrumbs")}
               >
-                <IconCornerDownRightDouble size={20} stroke={2} />
+                <IconDots size={20} stroke={2} />
               </ActionIcon>
-            </Tooltip>
-          </Popover.Target>
-          <Popover.Dropdown>
-            <MobileHiddenNodesTooltipContent />
-          </Popover.Dropdown>
-        </Popover>,
-      ];
-    }
+            </Popover.Target>
+            <Popover.Dropdown>
+              {path.slice(1, -1).map((node) => (
+                <Button
+                  key={node.id}
+                  fullWidth
+                  justify="start"
+                  component={Link}
+                  to={buildPageUrl(spaceSlug, node.slugId, node.name)}
+                  variant="default"
+                  style={{ border: "none" }}
+                >
+                  <Text fz="sm" className={classes.truncatedText}>
+                    {getTitle(node, t)}
+                  </Text>
+                </Button>
+              ))}
+            </Popover.Dropdown>
+          </Popover>,
+          renderPage(path[path.length - 1]),
+        ]
+      : path.map(renderPage);
 
-    return breadcrumbNodes.map((node, i) =>
-      renderAnchor(node, i === breadcrumbNodes.length - 1),
-    );
-  };
+  if (spaceSlug && spaceName) {
+    items.unshift(renderLink("space", getSpaceUrl(spaceSlug), spaceName));
+  }
 
   return (
     <nav aria-label={t("Breadcrumb")} className={classes.breadcrumbDiv}>
-      {breadcrumbNodes && (
-        <Breadcrumbs className={classes.breadcrumbs}>
-          {isMobile ? getMobileBreadcrumbItems() : getBreadcrumbItems()}
-        </Breadcrumbs>
+      {items.length > 0 && (
+        <Breadcrumbs className={classes.breadcrumbs}>{items}</Breadcrumbs>
       )}
     </nav>
   );

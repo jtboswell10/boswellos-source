@@ -12,6 +12,7 @@ import {
   getPendingInvitations,
   getWorkspaceMembers,
   createInvitation,
+  previewInvitation,
   resendInvitation,
   revokeInvitation,
   getWorkspace,
@@ -25,7 +26,10 @@ import { IPagination, QueryParams } from "@/lib/types.ts";
 import { notifications } from "@mantine/notifications";
 import {
   ICreateInvite,
+  ICreateInviteResult,
   IInvitation,
+  IInvitePreview,
+  IInvitePreviewParams,
   IPublicWorkspace,
   IVersion,
   IWorkspace,
@@ -219,10 +223,23 @@ export function useCreateInvitationMutation() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, ICreateInvite>({
+  return useMutation<ICreateInviteResult, Error, ICreateInvite>({
     mutationFn: (data) => createInvitation(data),
     onSuccess: (data, variables) => {
-      notifications.show({ message: t("Invitation sent") });
+      const notInvited = data?.notInvited ?? [];
+      if (notInvited.length < variables.emails.length) {
+        notifications.show({ message: t("Invitation sent") });
+      }
+      if (notInvited.length > 0) {
+        notifications.show({
+          message: t(
+            "Not sent to {{emails}}: already a member, or already invited.",
+            { emails: notInvited.join(", ") },
+          ),
+          color: "yellow",
+          autoClose: 10000,
+        });
+      }
       queryClient.refetchQueries({
         queryKey: ["invitations"],
       });
@@ -231,6 +248,25 @@ export function useCreateInvitationMutation() {
       const errorMessage = error["response"]?.data?.message;
       notifications.show({ message: errorMessage, color: "red" });
     },
+  });
+}
+
+export function useInvitePreviewQuery(
+  params: IInvitePreviewParams,
+  enabled = true,
+): UseQueryResult<IInvitePreview, Error> {
+  const sorted = {
+    groupIds: [...params.groupIds].sort(),
+    spaceIds: [...params.spaceIds].sort(),
+  };
+  return useQuery({
+    queryKey: ["invitation-preview", sorted],
+    queryFn: () => previewInvitation(sorted),
+    enabled,
+    // who can see what may have changed since the last look
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
   });
 }
 

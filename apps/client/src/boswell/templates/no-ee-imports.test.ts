@@ -10,8 +10,8 @@ const importsEe = /(from\s+|import\s*\(|import\s+|require\s*\(|vi\.mock\s*\()\s*
 
 const entryPoints = [
   "App.tsx",
-  "components/layouts/global/global-sidebar.tsx",
-  "features/space/components/sidebar/space-sidebar.tsx",
+  "boswell/layout/sidebar/layout-sidebar.tsx",
+  "boswell/layout/sidebar/space-menu.tsx",
   "features/editor/components/empty-page/empty-page-get-started.tsx",
   "features/page/tree/components/space-tree-row.tsx",
   "features/page/tree/components/space-tree-node-menu.tsx",

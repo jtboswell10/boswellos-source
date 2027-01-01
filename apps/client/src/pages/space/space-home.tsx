@@ -1,5 +1,7 @@
 import React, {Suspense} from "react";
-import {Container} from "@mantine/core";
+import {Container, Group, Title} from "@mantine/core";
+import {CustomAvatar} from "@/components/ui/custom-avatar.tsx";
+import {AvatarIconType} from "@/features/attachments/types/attachment.types.ts";
 import SpaceHomeTabs from "@/features/space/components/space-home-tabs.tsx";
 import SpacePublicNotice from "@/features/public-space/components/space-public-notice.tsx";
 import SpaceArchivedNotice from "@/features/space/components/space-archived-notice.tsx";
@@ -39,6 +41,21 @@ function SpaceOverview({space}: {space?: ISpace}) {
         <>
             <DocumentTitle title={space?.name || 'Overview'} />
             <Container size={"900"} pt="xl">
+                {space && (
+                    <Group gap="sm" wrap="nowrap" mb="md">
+                        <CustomAvatar
+                            name={space.name}
+                            avatarUrl={space.logo}
+                            type={AvatarIconType.SPACE_ICON}
+                            color="initials"
+                            variant="filled"
+                            size="md"
+                        />
+                        <Title order={1} size="h3" style={{minWidth: 0, overflowWrap: "anywhere"}}>
+                            {space.name}
+                        </Title>
+                    </Group>
+                )}
                 {space && <SpaceArchivedNotice space={space} />}
                 {space && <SpacePublicNotice space={space} />}
                 {space && <SpaceHomeTabs/>}

@@ -7,7 +7,7 @@ export default function InviteSignup() {
 
   return (
     <>
-      <DocumentTitle title={t("Invitation Signup")} />
+      <DocumentTitle title={t("Your invitation")} />
       <InviteSignUpForm />
     </>
   );

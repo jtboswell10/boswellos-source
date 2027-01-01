@@ -17,7 +17,8 @@ export default function PageRedirect() {
   useEffect(() => {
     if (page) {
       const pageUrl = buildPageUrl(page.space.slug, page.slugId, page.title);
-      navigate(pageUrl);
+      // Replace, or Back would land here and be sent forward again.
+      navigate(pageUrl, { replace: true });
     }
   }, [page]);
 

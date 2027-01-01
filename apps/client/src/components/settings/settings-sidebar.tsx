@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Group, Text, ScrollArea, ActionIcon, Tooltip } from "@mantine/core";
+import {
+  ActionIcon,
+  Group,
+  NativeSelect,
+  ScrollArea,
+  Text,
+  Tooltip,
+} from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import {
   IconUser,
   IconSettings,
@@ -18,7 +26,7 @@ import {
   IconShieldCheck,
   IconSpeakerphone,
 } from "@tabler/icons-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import classes from "./settings.module.css";
 import { useTranslation } from "react-i18next";
 import { isCloud } from "@/lib/config.ts";
@@ -43,8 +51,6 @@ import {
   prefetchVerifiedPages,
 } from "@/components/settings/settings-queries.tsx";
 import AppVersion from "@/components/settings/app-version.tsx";
-import { mobileSidebarAtom } from "@/components/layouts/global/hooks/atoms/sidebar-atom.ts";
-import { useToggleSidebar } from "@/components/layouts/global/hooks/hooks/use-toggle-sidebar.ts";
 import { useSettingsNavigation } from "@/hooks/use-settings-navigation";
 import { BOSWELL_HIDDEN_SETTINGS } from "@/boswell/hidden-settings";
 import { useInstalledIntegrations } from "@/features/integration/queries/integration-query";
@@ -184,8 +190,11 @@ export default function SettingsSidebar() {
   const [entitlements] = useAtom(entitlementAtom);
   const [workspace] = useAtom(workspaceAtom);
   const upgradeLabel = useUpgradeLabel();
-  const [mobileSidebarOpened] = useAtom(mobileSidebarAtom);
-  const toggleMobileSidebar = useToggleSidebar(mobileSidebarAtom);
+  const navigate = useNavigate();
+  // Two menus beside the page need room; on anything narrower this is one select
+  const narrow = useMediaQuery("(max-width: 61.99em)", undefined, {
+    getInitialValueInEffect: false,
+  });
 
   useEffect(() => {
     setActive(location.pathname);
@@ -219,21 +228,53 @@ export default function SettingsSidebar() {
     return !hasFeature(item.feature);
   };
 
-  const menuItems = groupedData.map((group) => {
-    if (group.heading === "System" && (!isAdmin || isCloud())) {
-      return null;
-    }
+  const visibleGroups = groupedData
+    .filter((group) => group.heading !== "System" || (isAdmin && !isCloud()))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !BOSWELL_HIDDEN_SETTINGS.has(item.path) && canShowItem(item),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 
+  if (narrow) {
+    const current = visibleGroups
+      .flatMap((group) => group.items)
+      .find((item) => active.startsWith(item.path));
+
+    return (
+      <NativeSelect
+        size="md"
+        label={t("Settings")}
+        value={current?.path ?? ""}
+        onChange={(event) => {
+          if (event.currentTarget.value) navigate(event.currentTarget.value);
+        }}
+        data={[
+          ...(current
+            ? []
+            : [{ value: "", label: t("Choose a setting"), disabled: true }]),
+          ...visibleGroups.map((group) => ({
+            group: t(group.heading),
+            items: group.items.map((item) => ({
+              value: item.path,
+              label: t(item.label),
+              disabled: isItemDisabled(item),
+            })),
+          })),
+        ]}
+      />
+    );
+  }
+
+  const menuItems = visibleGroups.map((group) => {
     return (
       <div key={group.heading}>
         <Text c="dimmed" className={classes.linkHeader}>
           {t(group.heading)}
         </Text>
-        {group.items.filter((item) => !BOSWELL_HIDDEN_SETTINGS.has(item.path)).map((item) => {
-          if (!canShowItem(item)) {
-            return null;
-          }
-
+        {group.items.map((item) => {
           let prefetchHandler: any;
           switch (item.label) {
             case "Members":
@@ -313,11 +354,7 @@ export default function SettingsSidebar() {
               data-active={active.startsWith(item.path) || undefined}
               key={item.label}
               to={item.path}
-              onClick={() => {
-                if (mobileSidebarOpened) {
-                  toggleMobileSidebar();
-                }
-              }}
+              aria-current={active.startsWith(item.path) ? "page" : undefined}
             >
               <item.icon className={classes.linkIcon} stroke={2} />
               <span>{t(item.label)}</span>
@@ -329,15 +366,10 @@ export default function SettingsSidebar() {
   });
 
   return (
-    <div className={classes.navbar}>
+    <nav className={classes.navbar} aria-label={t("Settings navigation")}>
       <Group className={classes.title} justify="flex-start">
         <ActionIcon
-          onClick={() => {
-            goBack();
-            if (mobileSidebarOpened) {
-              toggleMobileSidebar();
-            }
-          }}
+          onClick={goBack}
           variant="transparent"
           c="gray"
           aria-label={t("Back")}
@@ -363,6 +395,6 @@ export default function SettingsSidebar() {
           </Text>
         </div>
       )}
-    </div>
+    </nav>
   );
 }

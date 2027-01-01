@@ -49,7 +49,11 @@ export default function TopMenu() {
   return (
     <Menu width={250} position="bottom-end" withArrow shadow={"lg"}>
       <Menu.Target>
-        <UnstyledButton>
+        <UnstyledButton
+          aria-label={t("Account and settings for {{name}}", {
+            name: workspace.name,
+          })}
+        >
           <Group gap={7} wrap={"nowrap"}>
             <CustomAvatar
               avatarUrl={workspace?.logo}
@@ -58,7 +62,7 @@ export default function TopMenu() {
               size="sm"
               type={AvatarIconType.WORKSPACE_ICON}
             />
-            <Text fw={500} size="sm" lh={1} mr={3} lineClamp={1}>
+            <Text fw={500} size="sm" lh={1} mr={3} lineClamp={1} visibleFrom="sm">
               {workspace?.name}
             </Text>
             <IconChevronDown size={16} />

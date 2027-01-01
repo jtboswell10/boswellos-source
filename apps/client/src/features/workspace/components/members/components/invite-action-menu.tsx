@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { getInviteLink } from "@/features/workspace/services/workspace-service.ts";
+import { useIsPhone } from "@/boswell/layout/use-layout";
 import useUserRole from "@/hooks/use-user-role.tsx";
 import { isCloud } from "@/lib/config.ts";
 
@@ -22,6 +23,7 @@ export default function InviteActionMenu({ invitationId }: Props) {
   const resendInvitationMutation = useResendInvitationMutation();
   const revokeInvitationMutation = useRevokeInvitationMutation();
   const { isAdmin } = useUserRole();
+  const isPhone = useIsPhone();
   const clipboard = useClipboard();
   const queryClient = useQueryClient();
 
@@ -80,6 +82,7 @@ export default function InviteActionMenu({ invitationId }: Props) {
           <ActionIcon
             variant="subtle"
             c="gray"
+            size={isPhone ? 44 : undefined}
             aria-label={t("Invite actions")}
           >
             <IconDots size={20} stroke={2} />

@@ -1,0 +1,74 @@
+/* BoswellOS layout (AGPL-3.0). */
+
+.resizer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 8px;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+  border-right: 3px solid transparent;
+  outline: none;
+
+  &:hover,
+  &:focus-visible,
+  &[data-dragging] {
+    border-right-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
+  }
+
+  &:focus-visible {
+    border-right-color: var(--mantine-primary-color-filled);
+  }
+}
+
+.settings {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-md);
+
+  @media (max-width: 61.99em) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.settingsNav {
+  position: sticky;
+  top: calc(var(--app-shell-header-offset, 0rem) + var(--mantine-spacing-md));
+  flex: 0 0 rem(220px);
+  height: calc(100dvh - var(--app-shell-header-offset, 0rem) - 2 * var(--mantine-spacing-md));
+  border-right: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+
+  @media (max-width: 61.99em) {
+    position: static;
+    flex: none;
+    height: auto;
+    border-right: 0;
+  }
+}
+
+.settingsPage {
+  flex: 1;
+  min-width: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 500;
+
+  @mixin hover {
+    background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  }
+
+  &[data-disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+}

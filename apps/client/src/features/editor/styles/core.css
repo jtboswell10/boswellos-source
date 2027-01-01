@@ -4,6 +4,11 @@
    * inline base embeds (top offset). One source of truth; if the
    * page header ever changes height, edit only this. */
   --page-header-height: 45px;
+
+  /* The phone's top bar (boswell/layout/page/phone-page-bar.module.css). */
+  @media (max-width: 47.99em) {
+    --page-header-height: 48px;
+  }
 }
 
 .ProseMirror {

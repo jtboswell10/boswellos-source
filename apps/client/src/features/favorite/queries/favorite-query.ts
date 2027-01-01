@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { notifications } from "@mantine/notifications";
+import { useTranslation } from "react-i18next";
 import {
   infiniteQueryOptions,
   useQuery,
@@ -53,23 +55,49 @@ function getEntityId(variables: ToggleFavoriteParams): string | undefined {
   return undefined;
 }
 
-export function useAddFavoriteMutation() {
-  const queryClient = useQueryClient();
+type FavoriteIds = { items: string[]; meta: any };
 
-  return useMutation<void, Error, ToggleFavoriteParams>({
-    mutationFn: (data) => addFavorite(data),
+/** Stars change at once, everywhere, and change back if the server says no. */
+function useToggleFavorite(
+  save: (params: ToggleFavoriteParams) => Promise<void>,
+  change: (ids: string[], id: string) => string[],
+) {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+
+  const patch = (
+    variables: ToggleFavoriteParams,
+    update: (ids: string[], id: string) => string[],
+  ) => {
+    const entityId = getEntityId(variables);
+    if (!entityId) return;
+    queryClient.setQueriesData<FavoriteIds>(
+      { queryKey: ["favorite-ids", variables.type] },
+      (old) => old && { ...old, items: update(old.items, entityId) },
+    );
+  };
+
+  return useMutation({
+    mutationFn: save,
+    onMutate: async (variables: ToggleFavoriteParams) => {
+      const queryKey = ["favorite-ids", variables.type];
+      await queryClient.cancelQueries({ queryKey });
+      const before = queryClient.getQueriesData<FavoriteIds>({ queryKey });
+      patch(variables, change);
+      return { before };
+    },
+    onError: (_error, _variables, context) => {
+      context?.before.forEach(([key, data]) =>
+        queryClient.setQueryData(key, data),
+      );
+      notifications.show({
+        message: t("That didn't save. Please try again."),
+        color: "red",
+      });
+    },
     onSuccess: (_result, variables) => {
-      const entityId = getEntityId(variables);
-      if (entityId) {
-        queryClient.setQueriesData<{ items: string[]; meta: any }>(
-          { queryKey: ["favorite-ids", variables.type] },
-          (old) => {
-            if (!old) return old;
-            if (old.items.includes(entityId)) return old;
-            return { ...old, items: [...old.items, entityId] };
-          },
-        );
-      }
+      // Again: a list that loaded meanwhile may hold the old answer.
+      patch(variables, change);
       queryClient.invalidateQueries({
         queryKey: ["favorites", variables.type],
       });
@@ -77,25 +105,15 @@ export function useAddFavoriteMutation() {
   });
 }
 
-export function useRemoveFavoriteMutation() {
-  const queryClient = useQueryClient();
+const withId = (ids: string[], id: string) =>
+  ids.includes(id) ? ids : [...ids, id];
+const withoutId = (ids: string[], id: string) =>
+  ids.filter((item) => item !== id);
 
-  return useMutation<void, Error, ToggleFavoriteParams>({
-    mutationFn: (data) => removeFavorite(data),
-    onSuccess: (_result, variables) => {
-      const entityId = getEntityId(variables);
-      if (entityId) {
-        queryClient.setQueriesData<{ items: string[]; meta: any }>(
-          { queryKey: ["favorite-ids", variables.type] },
-          (old) => {
-            if (!old) return old;
-            return { ...old, items: old.items.filter((id) => id !== entityId) };
-          },
-        );
-      }
-      queryClient.invalidateQueries({
-        queryKey: ["favorites", variables.type],
-      });
-    },
-  });
+export function useAddFavoriteMutation() {
+  return useToggleFavorite(addFavorite, withId);
+}
+
+export function useRemoveFavoriteMutation() {
+  return useToggleFavorite(removeFavorite, withoutId);
 }

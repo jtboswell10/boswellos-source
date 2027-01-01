@@ -1,0 +1,60 @@
+/* BoswellOS layout (AGPL-3.0). */
+
+/* Mantine's own footer variable: page content, the menu panel and the side panel all end above it.
+   Mantine leaves out the phone's safe area, so it is added here. */
+:global(:root[data-bottom-bar]) {
+  --app-shell-footer-offset: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+
+:global(:root[data-bottom-bar] .mantine-Notifications-root[data-position^="bottom"]) {
+  bottom: calc(var(--app-shell-footer-offset) + var(--mantine-spacing-xs));
+}
+
+.bar {
+  position: fixed;
+  inset: auto 0 0;
+  /* Above the page and its panels, below dialogs, search and Ask AI (200). */
+  z-index: calc(var(--mantine-z-index-app) + 5);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  box-sizing: border-box;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  background-color: light-dark(#f6f7f9, var(--mantine-color-dark-8));
+  border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+
+  @media print {
+    display: none;
+  }
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  text-decoration: none;
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &[data-active] {
+    color: light-dark(var(--mantine-primary-color-8), var(--mantine-primary-color-3));
+    font-weight: 700;
+    box-shadow: inset 0 2px 0 currentColor;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: -3px;
+  }
+}

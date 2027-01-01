@@ -33,15 +33,25 @@ import { treeModel } from "@/features/page/tree/model/tree-model";
 import { getPageBreadcrumbs } from "@/features/page/services/page-service.ts";
 import { IPage } from "@/features/page/types/page.types.ts";
 import { extractPageSlugId } from "@/lib";
+import { useTreeRowHeight } from "@/boswell/layout/page/row-height";
 import { DocTree, type RenderRowProps } from "./doc-tree";
 import { SpaceTreeRow } from "./space-tree-row";
 
 interface SpaceTreeProps {
   spaceId: string;
   readOnly: boolean;
+  /** Needed when the tree isn't for the space in the address. */
+  spaceSlug?: string;
+  /** Scroll with this element instead of inside the tree's own box. */
+  scrollElement?: HTMLElement | null;
 }
 
-export default function SpaceTree({ spaceId, readOnly }: SpaceTreeProps) {
+export default function SpaceTree({
+  spaceId,
+  readOnly,
+  spaceSlug,
+  scrollElement,
+}: SpaceTreeProps) {
   const { t } = useTranslation();
   const location = useLocation();
   const { pageSlug } = useParams();
@@ -63,7 +73,10 @@ export default function SpaceTree({ spaceId, readOnly }: SpaceTreeProps) {
   const spaceIdRef = useRef(spaceId);
   spaceIdRef.current = spaceId;
   const pageId = extractPageSlugId(pageSlug);
-  const { data: currentPage } = usePageQuery({ pageId });
+  const { data: openPage } = usePageQuery({ pageId });
+  // Trees of other spaces are open too; only the page's own one follows it.
+  const currentPage = openPage?.spaceId === spaceId ? openPage : undefined;
+  const rowHeight = useTreeRowHeight();
 
   useEffect(() => {
     if (!pressedId) return;
@@ -143,7 +156,14 @@ export default function SpaceTree({ spaceId, readOnly }: SpaceTreeProps) {
         // check if pageId node is present in the tree
         const node = treeModel.find(data, currentPage.id);
         if (node) {
-          // if node is found, no need to traverse its ancestors
+          // already loaded: only make sure its parents are open
+          const parents = (treeModel.path(data, currentPage.id) ?? []).slice(0, -1);
+          if (parents.length > 0) {
+            setOpenTreeNodes((prev) => ({
+              ...prev,
+              ...Object.fromEntries(parents.map((p) => [p.id, true])),
+            }));
+          }
           return;
         }
 
@@ -252,12 +272,13 @@ export default function SpaceTree({ spaceId, readOnly }: SpaceTreeProps) {
     (rowProps: RenderRowProps<SpaceTreeNode>) => (
       <SpaceTreeRow
         {...rowProps}
+        spaceSlug={spaceSlug}
         readOnly={readOnly}
         onPagePress={setPressedId}
         onPageClick={handlePageClick}
       />
     ),
-    [readOnly, handlePageClick],
+    [readOnly, spaceSlug, handlePageClick],
   );
   const disableDragDrop = useCallback(
     (n: SpaceTreeNode) => n.canEdit === false,
@@ -269,7 +290,10 @@ export default function SpaceTree({ spaceId, readOnly }: SpaceTreeProps) {
   );
 
   return (
-    <div className={classes.treeContainer}>
+    <div
+      className={classes.treeContainer}
+      style={scrollElement === undefined ? undefined : { height: "auto", overflow: "visible" }}
+    >
       {isDataLoaded && filteredData.length === 0 && (
         <Text size="xs" c="dimmed" py="xs" px="sm">
           {t("No pages yet")}
@@ -288,6 +312,8 @@ export default function SpaceTree({ spaceId, readOnly }: SpaceTreeProps) {
           disableDrag={disableDragDrop}
           disableDrop={disableDragDrop}
           getDragLabel={getDragLabel}
+          rowHeight={rowHeight}
+          scrollElement={scrollElement}
           aria-label={t("Pages")}
         />
       )}

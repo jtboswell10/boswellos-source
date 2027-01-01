@@ -38,23 +38,14 @@ export default function HomeAiPrompt() {
   };
 
   return (
-    <div className={classes.wrapper}>
-      <h1 className={classes.heading}>
-        {t("Welcome to {{name}}", { name: workspace?.name ?? "BoswellOS" })}
-      </h1>
-      <div className={classes.subtitle}>
-        {t("Ask anything or search your workspace")}
-      </div>
-
-      <div className={classes.inputContainer}>
-        <ChatInput
-          isStreaming={false}
-          onSend={handleSend}
-          onStop={() => {}}
-          placeholder={t("Ask anything... Use @ to mention pages")}
-          autofocus={false}
-        />
-      </div>
-    </div>
+    <section className={classes.wrapper} aria-label={t("Ask AI")}>
+      <ChatInput
+        isStreaming={false}
+        onSend={handleSend}
+        onStop={() => {}}
+        placeholder={t("Ask anything... Use @ to mention pages")}
+        autofocus={false}
+      />
+    </section>
   );
 }

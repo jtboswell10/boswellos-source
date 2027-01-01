@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -29,11 +29,14 @@ import type { SpaceTreeNode } from "@/features/page/tree/types.ts";
 import type { RenderRowProps } from "./doc-tree";
 import { NodeMenu } from "./space-tree-node-menu";
 import { TemplatePicker } from "@/boswell/templates/template-picker";
+import { useSpaceSlug } from "@/boswell/layout/page/use-space-slug";
 import classes from "@/features/page/tree/styles/tree.module.css";
 import { updateTreeNodeIcon } from "@/features/page/tree/utils/utils.ts";
 
 type SpaceTreeRowProps = RenderRowProps<SpaceTreeNode> & {
   readOnly: boolean;
+  /** Saves looking it up; the menu shows pages of several spaces. */
+  spaceSlug?: string;
   onPagePress: (id: string) => void;
   onPageClick: (id: string, pathname: string) => void;
 };
@@ -58,11 +61,13 @@ export function SpaceTreeRow({
   tabIndex,
   treeItemProps,
   readOnly,
+  spaceSlug: knownSpaceSlug,
   onPagePress,
   onPageClick,
 }: SpaceTreeRowProps) {
   const { t } = useTranslation();
-  const { spaceSlug } = useParams();
+  const spaceSlug = useSpaceSlug(node.spaceId, knownSpaceSlug);
+  const [menuOpened, setMenuOpened] = useState(false);
   const updatePageMutation = useUpdatePageMutation();
   const [, setTreeData] = useAtom(treeDataAtom);
   const emit = useQueryEmit();
@@ -136,6 +141,7 @@ export function SpaceTreeRow({
     node,
     isOpen,
     hasChildren,
+    spaceSlug,
     onToggle: toggleOpen,
     onExpandTree: handleLoadChildren,
   });
@@ -157,9 +163,14 @@ export function SpaceTreeRow({
       onClick={(event) => {
         if (isPageActivation(event)) {
           onPageClick(node.id, event.currentTarget.pathname);
+          if (mobileSidebarOpened) toggleMobileSidebar();
         }
-        if (mobileSidebarOpened) {
-          toggleMobileSidebar();
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+          event.preventDefault();
+          setMenuOpened(true);
         }
       }}
       onMouseEnter={() => prefetchPage(node.id)}
@@ -183,10 +194,21 @@ export function SpaceTreeRow({
 
       <span className={classes.text}>{getPageTitle(node.name, node.isBase, t)}</span>
 
-      <div data-page-action className={classes.actions}>
+      <div
+        data-page-action
+        className={classes.actions}
+        onKeyDown={(event) => {
+          // The tree reads Space as "open this page".
+          if (event.key === " ") event.stopPropagation();
+        }}
+      >
         <NodeMenu
           node={node}
           canEdit={canEdit}
+          spaceSlug={spaceSlug}
+          tabIndex={tabIndex}
+          opened={menuOpened}
+          onOpenedChange={setMenuOpened}
           onCreateDatabase={() => createChild({ database: true })}
           onCreateFromTemplate={() => setTemplatePickerOpen(true)}
         />
@@ -194,10 +216,7 @@ export function SpaceTreeRow({
         {canEdit && (
           <CreateNode
             node={node}
-            isOpen={isOpen}
-            hasChildren={hasChildren}
-            onToggle={toggleOpen}
-            onExpandTree={handleLoadChildren}
+            tabIndex={tabIndex}
             createChild={createChild}
           />
         )}
@@ -228,15 +247,7 @@ function PageArrow({ isOpen, hasChildren, onToggle }: PageArrowProps) {
     return (
       <span
         aria-hidden
-        className={classes.actionIcon}
-        style={{
-          width: 20,
-          height: 20,
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-        }}
+        className={`${classes.actionIcon} ${classes.arrowSlot}`}
       >
         <IconPointFilled size={8} />
       </span>
@@ -245,10 +256,9 @@ function PageArrow({ isOpen, hasChildren, onToggle }: PageArrowProps) {
 
   return (
     <ActionIcon
-      size={20}
       variant="subtle"
       color="gray"
-      className={classes.actionIcon}
+      className={`${classes.actionIcon} ${classes.arrowSlot}`}
       aria-label={isOpen ? t("Collapse") : t("Expand")}
       aria-expanded={isOpen}
       tabIndex={-1}
@@ -263,10 +273,11 @@ function PageArrow({ isOpen, hasChildren, onToggle }: PageArrowProps) {
   );
 }
 
-interface CreateNodeProps {
+interface CreateChildProps {
   node: SpaceTreeNode;
   isOpen: boolean;
   hasChildren: boolean;
+  spaceSlug?: string;
   onToggle: () => void;
   onExpandTree: () => Promise<void> | void;
 }
@@ -279,9 +290,10 @@ function useCreateChild({
   node,
   isOpen,
   hasChildren,
+  spaceSlug,
   onToggle,
   onExpandTree,
-}: CreateNodeProps) {
+}: CreateChildProps) {
   const { handleCreate } = useTreeMutation(node.spaceId);
   return async (opts?: { database?: boolean; templateId?: string }) => {
     if (node.hasChildren && !hasChildren) {
@@ -293,12 +305,17 @@ function useCreateChild({
     } else if (!isOpen) {
       onToggle();
     }
-    return handleCreate(node.id, opts);
+    return handleCreate(node.id, { ...opts, spaceSlug });
   };
 }
 
-function CreateNode(props: CreateNodeProps & { createChild: ReturnType<typeof useCreateChild> }) {
-  const { node, createChild } = props;
+interface CreateNodeProps {
+  node: SpaceTreeNode;
+  tabIndex: number;
+  createChild: ReturnType<typeof useCreateChild>;
+}
+
+function CreateNode({ node, tabIndex, createChild }: CreateNodeProps) {
   const { t } = useTranslation();
 
   async function handleClickCreate() {
@@ -311,7 +328,7 @@ function CreateNode(props: CreateNodeProps & { createChild: ReturnType<typeof us
       color="gray"
       className={classes.actionIcon}
       aria-label={t("Create subpage of {{name}}", { name: node.name || t("untitled") })}
-      tabIndex={-1}
+      tabIndex={tabIndex}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

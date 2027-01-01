@@ -25,6 +25,9 @@ vi.mock("@/features/page/queries/page-query.ts", () => ({
 vi.mock("@/features/user/atoms/current-user-atom", async () => ({
   userAtom: (await import("jotai")).atom({ id: "self" }),
 }));
+vi.mock("@/features/page/hooks/use-page-prefetch", () => ({
+  usePagePrefetch: () => ({ prefetch: vi.fn(), cancel: vi.fn() }),
+}));
 vi.mock("@/lib/time.ts", () => ({ formattedDate: (date: string) => date }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -59,14 +62,19 @@ it.each([undefined, space.id])(
       </MantineProvider>,
     );
 
-    const [mine, other, unattributed] = screen
-      .getAllByRole("row")
-      .map((row) => within(row).getAllByRole("cell").pop());
+    const rows = screen.getAllByRole("listitem");
+    const [mine, other, unattributed] = rows;
     expect(within(mine).getByText("You")).toBeTruthy();
     expect(within(mine).getByText("AM")).toBeTruthy();
     expect(within(other).getByText("Amara Chen")).toBeTruthy();
     expect(within(other).getByText("AC")).toBeTruthy();
     expect(within(other).getByText("2026-11-18")).toBeTruthy();
-    expect(unattributed.textContent).toBe("2026-11-18");
+    expect(unattributed.textContent).toBe(
+      spaceId ? "Archive2026-11-18" : "ArchiveFinance2026-11-18",
+    );
+    // The whole row is one link to the page.
+    expect(within(mine).getByRole("link").getAttribute("href")).toContain(
+      "/s/finance/p/",
+    );
   },
 );

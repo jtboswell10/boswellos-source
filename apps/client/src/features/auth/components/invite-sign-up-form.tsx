@@ -10,6 +10,7 @@ import {
   PasswordInput,
   Box,
   Stack,
+  Text,
 } from "@mantine/core";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -21,12 +22,10 @@ import { useTranslation } from "react-i18next";
 import SsoLogin from "@/ee/components/sso-login.tsx";
 import { AuthLayout } from "./auth-layout.tsx";
 
-const formSchema = z.object({
-  name: z.string().trim().min(1),
-  password: z.string().min(8),
-});
-
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = {
+  name: string;
+  password: string;
+};
 
 export function InviteSignUpForm() {
   const { t } = useTranslation();
@@ -40,7 +39,12 @@ export function InviteSignUpForm() {
   useRedirectIfAuthenticated();
 
   const form = useForm<FormValues>({
-    validate: zod4Resolver(formSchema),
+    validate: zod4Resolver(
+      z.object({
+        name: z.string().trim().min(1, t("Enter your name.")),
+        password: z.string().min(8, t("Use at least 8 characters.")),
+      }),
+    ),
     initialValues: {
       name: "",
       password: "",
@@ -59,20 +63,49 @@ export function InviteSignUpForm() {
   }
 
   if (isError) {
-    return <div>{t("This invitation link is invalid or has expired.")}</div>;
+    return (
+      <AuthLayout>
+        <Container size={420} className={classes.container}>
+          <Box p="xl" className={classes.containerBox} role="alert">
+            <Text ta="center">
+              {t("This invitation link is invalid or has expired.")}{" "}
+              {t("Ask the person who invited you for a new one.")}
+            </Text>
+          </Box>
+        </Container>
+      </AuthLayout>
+    );
   }
 
   if (!invitation) {
     return <div></div>;
   }
 
+  const workspace = invitation.workspaceName || "BoswellOS";
+
   return (
     <AuthLayout>
     <Container size={420} className={classes.container}>
       <Box p="xl" className={classes.containerBox}>
-        <Title order={2} ta="center" fw={500} mb="md">
-          {t("Join the workspace")}
+        <Title
+          order={2}
+          ta="center"
+          fw={500}
+          mb="xs"
+          style={{ overflowWrap: "anywhere" }}
+        >
+          {invitation.invitedByName
+            ? t("{{name}} invited you to {{workspace}}", {
+                name: invitation.invitedByName,
+                workspace,
+              })
+            : t("You're invited to {{workspace}}", { workspace })}
         </Title>
+        <Text ta="center" mb="lg">
+          {t(
+            "BoswellOS is a private place to keep notes, plans and pages, and to share them with people you choose.",
+          )}
+        </Text>
 
         <SsoLogin />
 
@@ -84,7 +117,9 @@ export function InviteSignUpForm() {
                 type="text"
                 label={t("Name")}
                 placeholder={t("enter your full name")}
+                autoComplete="name"
                 variant="filled"
+                size="md"
                 {...form.getInputProps("name")}
               />
 
@@ -95,13 +130,16 @@ export function InviteSignUpForm() {
                 value={invitation.email}
                 disabled
                 variant="filled"
+                size="md"
                 mt="md"
               />
 
               <PasswordInput
                 label={t("Password")}
-                placeholder={t("Your password")}
+                description={t("At least 8 characters")}
+                autoComplete="new-password"
                 variant="filled"
+                size="md"
                 mt="md"
                 visibilityToggleButtonProps={{
                   "aria-label": t("Toggle password visibility"),
@@ -110,8 +148,8 @@ export function InviteSignUpForm() {
                 }}
                 {...form.getInputProps("password")}
               />
-              <Button type="submit" fullWidth mt="xl" loading={isLoading}>
-                {t("Sign Up")}
+              <Button type="submit" fullWidth mt="xl" size="md" loading={isLoading}>
+                {t("Join")}
               </Button>
             </form>
           </Stack>

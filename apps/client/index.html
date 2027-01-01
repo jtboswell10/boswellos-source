@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0 user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1, viewport-fit=cover" />
     <title>BoswellOS</title>
     <meta name="theme-color" content="#1f1f1f" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
@@ -21,11 +21,22 @@
         box-sizing: border-box;
         min-height: 100dvh;
         background: light-dark(white, #242424);
-        border-block-start: 45px solid light-dark(#f6f7f9, #1f1f1f);
+        border-block-start: 48px solid light-dark(white, #242424);
       }
       @media (min-width: 48em) {
         #root[data-document-entry]:empty {
+          border-block-start: 45px solid light-dark(#f6f7f9, #1f1f1f);
           border-inline-start: var(--entry-sidebar-width, 300px) solid light-dark(#f6f7f9, #1f1f1f);
+        }
+      }
+      /* Clear of the notch when the phone is on its side. */
+      body {
+        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+      }
+      /* iOS zooms in by itself when a box with smaller letters is tapped. */
+      @media (max-width: 47.99em) {
+        input, textarea, select {
+          font-size: 16px !important;
         }
       }
     </style>
